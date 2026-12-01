@@ -77,27 +77,27 @@ export default function ReportFormPage() {
   const inputClass = (name, extra = "") =>
     `w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 ${extra} ${
       errors[name]
-        ? "border-red-500 bg-red-50 focus:ring-red-200"
-        : "border-gray-200 focus:ring-gray-300"
+        ? "border-error bg-error/10 focus:ring-error/30"
+        : "border-base-300 bg-base-100 focus:ring-primary/30"
     }`;
 
   const ErrorMsg = ({ name, text }) =>
-    errors[name] ? <p className="text-red-500 text-xs mt-1">{text}</p> : null;
+    errors[name] ? <p className="text-error text-xs mt-1">{text}</p> : null;
 
   return (
     <div
-      className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8"
+      className="min-h-screen bg-base-200 py-10 px-4 sm:px-6 lg:px-8"
       dir="rtl">
-      <div className="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-        <div className="flex items-center gap-3 mb-8 border-b pb-4">
+      <div className="max-w-2xl mx-auto bg-base-100 text-base-content p-8 rounded-2xl shadow-sm border border-base-300">
+        <div className="flex items-center gap-3 mb-8 border-b border-base-300 pb-4">
           <span className="text-3xl">🔍</span>
-          <h1 className="text-2xl font-bold text-gray-800">بلاغ جديد</h1>
+          <h1 className="text-2xl font-bold text-base-content">بلاغ جديد</h1>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           {/* 1. الاسم */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content">
               اسم الحاجة اللي لقيتها
             </label>
             <input
@@ -113,7 +113,7 @@ export default function ReportFormPage() {
 
           {/* 2. الوصف */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content">
               تفاصيل ووصف الحاجة 📝
             </label>
             <textarea
@@ -128,7 +128,7 @@ export default function ReportFormPage() {
 
           {/* 3. المكان */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content">
               لقيتها فين ؟؟ 📍
             </label>
             <input
@@ -144,7 +144,7 @@ export default function ReportFormPage() {
 
           {/* 4. التاريخ والوقت */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content">
               لقيتها امتى؟ (التاريخ والوقت) 📅
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -173,7 +173,7 @@ export default function ReportFormPage() {
 
           {/* 5. الصور */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content">
               صور للحاجة 📷 (يمكنك اختيار أكثر من صورة)
             </label>
             <input
@@ -182,7 +182,7 @@ export default function ReportFormPage() {
               accept="image/*"
               onChange={handleImages}
               className={`${inputClass("images", "cursor-pointer")} ${
-                errors.images ? "" : "bg-gray-50/50"
+                errors.images ? "" : "bg-base-100"
               }`}
             />
             <ErrorMsg name="images" text="لازم ترفع صورة واحدة على الأقل" />
