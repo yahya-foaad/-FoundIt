@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@plugin "daisyui";
+
 @import "@heroui/styles";
 @theme {
   --font-logo: "Poppins", "Cairo", sans-serif;
@@ -61,4 +61,13 @@ body {
 
 .theme-hover:hover {
   background: var(--bg-color);
+}
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--text-color);
+  caret-color: var(--text-color);
+  box-shadow: 0 0 0 1000px var(--card-bg) inset;
+  transition: background-color 9999s ease-in-out 0s;
 }
