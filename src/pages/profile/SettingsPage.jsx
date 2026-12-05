@@ -16,6 +16,9 @@ const SettingsPage = () => {
     });
   };
 
+  //add name- email- phone number  validation !!!!!
+  // and add *onchange* to every input
+
   /* 🔒 BACKEND VERSION: امسح handleSave اللي فوق وفك الـ comment عن ده
 const handleSave = async (e) => {
   e.preventDefault();
