@@ -1,20 +1,60 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import initialUsers from "../../data/users.js";
 import StatsCards from "../../layout/adminpanal/StatsCards.jsx";
 
 const STATS_CARD = ["totalUsers"];
 
+const formatDate = (value) => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("ar-EG", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+};
+
+// One label + value line inside the details modal
+const InfoRow = ({ label, ltr = false, children }) => (
+  <div className="flex items-start justify-between gap-4 py-3">
+    <dt className="shrink-0 text-sm text-slate-500">{label}</dt>
+    <dd
+      dir={ltr ? "ltr" : undefined}
+      className="min-w-0 break-all text-sm font-medium text-slate-900"
+    >
+      {children || "—"}
+    </dd>
+  </div>
+);
+
 const AdminUsersPage = () => {
-  const [users, setUsers] = useState(() =>
-    initialUsers.map((user) => ({ ...user, role: "user" }))
-  );
+  const [users, setUsers] = useState(() => [...initialUsers]);
   const [userToDelete, setUserToDelete] = useState(null);
   const [alertMessage, setAlertMessage] = useState("");
+  const [selectedUserId, setSelectedUserId] = useState(null);
+  const detailsRef = useRef(null);
+  const [search, setSearch] = useState("");
   const currentUserId = initialUsers[0]?.id ?? null; // Replace with your logged-in user's ID
+
+  // read the user from the list so the modal always shows the latest role
+  const selectedUser = users.find((user) => user.id === selectedUserId) ?? null;
 
   const stats = {
     totalUsers: users.length,
   };
+
+  // filter a copy for display, so toggle/delete still work on the full list
+  const query = search.trim().toLowerCase();
+  const filteredUsers = query
+    ? users.filter((user) =>
+        [user.name, user.phone].some((value) =>
+          String(value ?? "")
+            .toLowerCase()
+            .includes(query),
+        ),
+      )
+    : users;
 
   const handleToggleAdmin = (userId) => {
     if (userId === currentUserId) return;
@@ -22,9 +62,14 @@ const AdminUsersPage = () => {
       prev.map((user) =>
         user.id === userId
           ? { ...user, role: user.role === "admin" ? "user" : "admin" }
-          : user
-      )
+          : user,
+      ),
     );
+  };
+
+  const handleOpenDetails = (user) => {
+    setSelectedUserId(user.id);
+    detailsRef.current?.showModal();
   };
 
   const handleOpenDeleteModal = (user) => {
@@ -130,45 +175,140 @@ const AdminUsersPage = () => {
         </div>
       )}
 
+      {/* DaisyUI User Details Modal (one dialog, filled with the selected user) */}
+      <dialog
+        ref={detailsRef}
+        className="modal"
+        aria-labelledby="user-details-title"
+      >
+        <div className="modal-box max-w-md border border-slate-200 bg-white text-slate-900 shadow-xl">
+          {selectedUser && (
+            <>
+              <div className="flex items-center gap-4">
+                {selectedUser.image ? (
+                  <div className="avatar">
+                    <div className="w-16 rounded-full">
+                      <img src={selectedUser.image} alt={selectedUser.name} />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="avatar avatar-placeholder">
+                    <div className="w-16 rounded-full bg-indigo-100 text-indigo-700">
+                      <span className="text-2xl font-bold">
+                        {selectedUser.name?.charAt(0)}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="min-w-0">
+                  <h3
+                    id="user-details-title"
+                    className="truncate text-lg font-bold text-slate-900"
+                  >
+                    {selectedUser.name}
+                  </h3>
+                  <span
+                    className={`badge mt-1 ${
+                      selectedUser.role === "admin"
+                        ? "badge-primary"
+                        : "badge-ghost"
+                    }`}
+                  >
+                    {selectedUser.role === "admin" ? "مدير" : "مستخدم"}
+                  </span>
+                </div>
+              </div>
+
+              <dl className="mt-4 divide-y divide-slate-200">
+                <InfoRow label="البريد الإلكتروني" ltr>
+                  {selectedUser.email}
+                </InfoRow>
+                <InfoRow label="الهاتف" ltr>
+                  {selectedUser.phone}
+                </InfoRow>
+                <InfoRow label="الكلية">{selectedUser.faculty}</InfoRow>
+                <InfoRow label="تاريخ الانضمام">
+                  {formatDate(selectedUser.createdAt)}
+                </InfoRow>
+              </dl>
+            </>
+          )}
+
+          <div className="modal-action">
+            <form method="dialog">
+              {/* a button inside a dialog form closes the modal */}
+              <button className="btn">إغلاق</button>
+            </form>
+          </div>
+        </div>
+
+        {/* click outside the box to close */}
+        <form method="dialog" className="modal-backdrop">
+          <button aria-label="إغلاق">إغلاق</button>
+        </form>
+      </dialog>
+
       <StatsCards
         cardKeys={STATS_CARD}
         stats={stats}
         gridClassName="grid-cols-1 sm:w-1/2 lg:w-1/4"
       />
 
+      <label className="input w-full bg-white sm:w-80">
+        <svg
+          className="h-4 w-4 shrink-0 opacity-50"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          type="search"
+          dir="auto"
+          className="placeholder:text-right"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="ابحث بالاسم أو الهاتف"
+          aria-label="بحث في المستخدمين"
+        />
+      </label>
+
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="table table-zebra w-full border-collapse">
           <thead className="border-b border-slate-200 bg-slate-100/80 text-slate-700">
             <tr>
               <th className="border-e border-slate-200">الاسم</th>
-              <th className="border-e border-slate-200">البريد الإلكتروني</th>
               <th className="border-e border-slate-200">الهاتف</th>
-              <th className="border-e border-slate-200">عدد الطلبات</th>
-              <th className="border-e border-slate-200">طلبات تحت المراجعة</th>
               <th className="border-e border-slate-200 text-center">
                 صلاحية المدير
+              </th>
+              <th className="border-e border-slate-200 text-center">
+                التفاصيل
               </th>
               <th className="text-center">حذف</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
-            {users.length === 0 ? (
+            {filteredUsers.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-6 text-center opacity-60">
-                  لا يوجد مستخدمون
+                <td colSpan={5} className="py-6 text-center opacity-60">
+                  {users.length === 0
+                    ? "لا يوجد مستخدمون"
+                    : "لا توجد نتائج مطابقة للبحث"}
                 </td>
               </tr>
             ) : (
-              users.map((user) => (
+              filteredUsers.map((user) => (
                 <tr key={user.id} className="hover:bg-slate-50">
                   <td className="border-e border-slate-200 font-bold whitespace-nowrap">
                     {user.name}
-                  </td>
-                  <td
-                    dir="ltr"
-                    className="border-e border-slate-200 text-right"
-                  >
-                    {user.email}
                   </td>
                   <td
                     dir="ltr"
@@ -176,26 +316,32 @@ const AdminUsersPage = () => {
                   >
                     {user.phone}
                   </td>
-                  <td className="border-e border-slate-200">
-                    {user.ordersCount}
-                  </td>
-                  <td className="border-e border-slate-200">
-                    <span
-                      className={`badge whitespace-nowrap ${
-                        user.pendingCount > 0 ? "badge-warning" : "badge-ghost"
-                      }`}
-                    >
-                      {user.pendingCount}
-                    </span>
-                  </td>
                   <td className="border-e border-slate-200 text-center whitespace-nowrap">
-                    <label className="toggle text-base-content">
+                    <label
+                      dir="ltr"
+                      className="toggle text-base-content has-checked:border-indigo-600 has-checked:bg-indigo-500 has-disabled:opacity-50"
+                    >
                       <input
                         type="checkbox"
+                        aria-label={`صلاحية المدير: ${user.name}`}
                         checked={user.role === "admin"}
                         disabled={user.id === currentUserId}
                         onChange={() => handleToggleAdmin(user.id)}
                       />
+                      {/* first icon shows when OFF, second icon shows when ON */}
+                      <svg
+                        aria-label="disabled"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                      </svg>
                       <svg
                         aria-label="enabled"
                         xmlns="http://www.w3.org/2000/svg"
@@ -211,20 +357,35 @@ const AdminUsersPage = () => {
                           <path d="M20 6 9 17l-5-5"></path>
                         </g>
                       </svg>
-                      <svg
-                        aria-label="disabled"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M18 6 6 18" />
-                        <path d="m6 6 12 12" />
-                      </svg>
                     </label>
+                  </td>
+                  <td className="border-e border-slate-200 text-center whitespace-nowrap">
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm gap-1.5 rounded-lg"
+                      onClick={() => handleOpenDetails(user)}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-4 w-4 shrink-0"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
+                        />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                        />
+                      </svg>
+                      <span>عرض</span>
+                    </button>
                   </td>
                   <td className="text-center whitespace-nowrap">
                     <button

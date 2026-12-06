@@ -1,34 +1,58 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { Button } from "@heroui/react";
+import AuraCard from "../user/AuraCard.jsx"; // adjust path if needed
 
-const links = [
-  { to: "/admin", label: "لوحة التحكم", end: true },
-  { to: "/admin/requests", label: "البلاغات" },
-  { to: "/admin/users", label: "المستخدمون" },
-];
+const maxWidthClasses = {
+  sm: "max-w-[640px]",
+  md: "max-w-[768px]",
+  lg: "max-w-[1024px]",
+  xl: "max-w-[1280px]",
+  "2xl": "max-w-[1536px]",
+  full: "max-w-full",
+};
 
-const linkClass = ({ isActive }) =>
-  `transition-colors pb-1 border-b-2 ${
-    isActive
-      ? "border-sky-400 font-semibold text-sky-400"
-      : "border-transparent text-slate-300 hover:text-white"
-  }`;
+const positionClasses = {
+  static: "",
+  sticky: "sticky top-0",
+  fixed: "fixed top-0",
+};
 
-export default function AdminHeader() {
+export function Navbar({
+  brand,
+  items = [],
+  rightContent,
+  className = "",
+  maxWidth = "lg",
+  position = "sticky",
+  dir = "rtl",
+}) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
     <nav
-      dir="rtl"
-      className="sticky top-0 z-40 w-full border-b border-slate-800 bg-slate-900 text-slate-200 shadow-md"
+      dir={dir}
+      className={[
+        "z-40 w-full border-b border-slate-800 bg-slate-900/95 text-slate-200 backdrop-blur-md shadow-lg shadow-slate-950/25",
+        positionClasses[position],
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
-      <header className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
-        {/* Right side in RTL: menu button + logo */}
-        <div className="flex items-center gap-4">
+      <div
+        className={[
+          "navbar mx-auto min-h-16 px-4 sm:px-6",
+          maxWidth !== "full" && maxWidthClasses[maxWidth],
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        {/* Start: Mobile Menu Toggle + Brand */}
+        <div className="navbar-start gap-3">
           <button
-            className="md:hidden text-slate-200 hover:text-white"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            type="button"
+            className="btn btn-ghost btn-square text-slate-200 hover:bg-slate-800 hover:text-white md:hidden"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
             aria-label="Toggle menu"
             aria-expanded={isMenuOpen}
           >
@@ -56,61 +80,98 @@ export default function AdminHeader() {
               )}
             </svg>
           </button>
-          <NavLink to="/admin" className="flex items-center gap-3">
-            <p className="font-bold text-white">لوحة الإدارة</p>
-          </NavLink>
+
+          {brand}
         </div>
 
-        {/* Desktop links: dashboard on the right, users on the left */}
-        <ul className="hidden items-center gap-6 md:flex">
-          {links.map((link) => (
-            <li key={link.to}>
-              <NavLink to={link.to} end={link.end} className={linkClass}>
-                {link.label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-
-        {/* Left side in RTL: logout */}
-        <div className="hidden items-center gap-4 md:flex">
-          <Button className="border border-red-500 bg-transparent text-red-400 hover:bg-red-500 hover:text-white">
-            تسجيل الخروج
-          </Button>{" "}
+        {/* Center: Desktop Menu */}
+        <div className="navbar-center hidden md:flex">
+          <ul className="menu menu-horizontal gap-1.5 px-1">
+            {items.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `rounded-lg px-4 py-2 font-['Cairo'] text-sm transition-all ${
+                      isActive
+                        ? "bg-sky-500/15 font-bold text-sky-400 ring-1 ring-sky-400/30"
+                        : "font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
         </div>
-      </header>
 
-      {/* Mobile menu */}
+        {/* End: Logout */}
+        {rightContent && (
+          <div className="navbar-end hidden md:flex">{rightContent}</div>
+        )}
+      </div>
+
+      {/* Mobile Full-Width Menu */}
       {isMenuOpen && (
         <div className="border-t border-slate-800 bg-slate-900 md:hidden">
           <ul className="flex flex-col gap-2 p-4">
-            {links.map((link) => (
-              <li key={link.to}>
+            {items.map((item) => (
+              <li key={item.to}>
                 <NavLink
-                  to={link.to}
-                  end={link.end}
+                  to={item.to}
+                  end={item.end}
                   onClick={() => setIsMenuOpen(false)}
                   className={({ isActive }) =>
-                    `block rounded-lg px-3 py-2 ${
+                    `block rounded-lg px-3 py-2 font-['Cairo'] text-sm transition-colors ${
                       isActive
                         ? "bg-slate-800 font-semibold text-sky-400"
                         : "text-slate-300 hover:bg-slate-800 hover:text-white"
                     }`
                   }
                 >
-                  {link.label}
+                  {item.label}
                 </NavLink>
               </li>
             ))}
-            <li className="mt-4 flex flex-col gap-2 border-t border-slate-800 pt-4">
-              {" "}
-              <Button className="w-full border border-red-500 bg-transparent text-red-400 hover:bg-red-500 hover:text-white">
-                تسجيل الخروج
-              </Button>
-            </li>
+            {rightContent && (
+              <li className="mt-4 flex flex-col gap-2 border-t border-slate-800 pt-4">
+                {rightContent}
+              </li>
+            )}
           </ul>
         </div>
       )}
     </nav>
+  );
+}
+
+const adminLinks = [
+  { to: "/admin", label: "لوحة التحكم", end: true },
+  { to: "/admin/requests", label: "البلاغات" },
+  { to: "/admin/users", label: "المستخدمون" },
+];
+
+export default function AdminHeader() {
+  return (
+    <Navbar
+      maxWidth="lg"
+      position="sticky"
+      brand={
+        <NavLink to="/admin" className="transition-opacity hover:opacity-90">
+          <AuraCard />
+        </NavLink>
+      }
+      items={adminLinks}
+      rightContent={
+        <button
+          type="button"
+          className="btn btn-error btn-outline btn-sm md:btn-md w-full font-['Cairo'] text-red-400 hover:text-white md:w-auto"
+        >
+          تسجيل الخروج
+        </button>
+      }
+    />
   );
 }

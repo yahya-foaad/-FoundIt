@@ -1,5 +1,5 @@
-import React from "react";
-import { useAdminReports } from "../../context/adminReportsContext.jsx"; 
+import React, { useState } from "react";
+import { useAdminReports } from "../../context/adminReportsContext.jsx";
 
 const STATUS = {
   pending: { label: "قيد المراجعة", className: "badge-warning" },
@@ -25,41 +25,60 @@ const ItemInfo = ({ report }) => (
   </div>
 );
 
-const Actions = ({ report, onStatusChange, className = "" }) => (
-  <div className={`flex gap-2 ${className}`}>
-    <button className="btn btn-ghost btn-xs md:btn-sm">التفاصيل</button>
-    <button
-      onClick={() => onStatusChange(report.id, "approved")}
-      className="btn btn-success btn-xs md:btn-sm text-white"
-      disabled={report.status === "approved"}
-    >
-      موافقة
-    </button>
-    <button
-      onClick={() => onStatusChange(report.id, "rejected")}
-      className="btn btn-error btn-xs md:btn-sm text-white"
-      disabled={report.status === "rejected"}
-    >
-      رفض
-    </button>
-  </div>
-);
+const Actions = ({ report, onRequestAction, className = "" }) => {
+  const isPending = report.status !== "approved" && report.status !== "rejected";
+
+  return (
+    <div className={`flex items-center gap-2 ${className}`}>
+      <button type="button" className="btn btn-ghost btn-xs md:btn-sm">
+        التفاصيل
+      </button>
+      {isPending && (
+        <>
+          <button
+            type="button"
+            onClick={() => onRequestAction(report, "approved")}
+            className="btn btn-success btn-xs md:btn-sm text-white"
+          >
+            موافقة
+          </button>
+          <button
+            type="button"
+            onClick={() => onRequestAction(report, "rejected")}
+            className="btn btn-error btn-xs md:btn-sm text-white"
+          >
+            رفض
+          </button>
+        </>
+      )}
+    </div>
+  );
+};
 
 const ReportsTable = () => {
-  // 1. Call the hook at the top of the component
   const { reports, setReports, isLoading, error } = useAdminReports();
+  const [pendingAction, setPendingAction] = useState(null);
 
-  // 2. Use setReports when clicking موافقة or رفض (updates Dashboard stats automatically)
-  const handleStatusChange = (id, newStatus) => {
-    setReports((prevReports) =>
-      prevReports.map((report) =>
-        report.id === id ? { ...report, status: newStatus } : report
-      )
-    );
+  const handleOpenActionModal = (report, status) => {
+    setPendingAction({ report, status });
   };
 
+  const handleCloseActionModal = () => {
+    setPendingAction(null);
+  };
 
-  
+  const handleConfirmAction = () => {
+    if (!pendingAction) return;
+    const { report, status } = pendingAction;
+
+    setReports((prevReports) =>
+      prevReports.map((item) =>
+        item.id === report.id ? { ...item, status } : item
+      )
+    );
+    setPendingAction(null);
+   
+  };
 
   return (
     <main
@@ -75,7 +94,60 @@ const ReportsTable = () => {
         </p>
       </header>
 
-      {/* 3. Show error or loading states from Context */}
+
+      {/* DaisyUI Confirmation Modal */}
+      {pendingAction && (
+        <div
+          className="modal modal-open"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-report-action-title"
+        >
+          <div className="modal-box max-w-md border border-slate-200 bg-white text-slate-900 shadow-xl">
+            <h3
+              id="confirm-report-action-title"
+              className="text-lg font-bold text-slate-900"
+            >
+              {pendingAction.status === "approved"
+                ? "تأكيد الموافقة على البلاغ"
+                : "تأكيد رفض البلاغ"}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              هل أنت متأكد من{" "}
+              {pendingAction.status === "approved" ? "الموافقة على" : "رفض"} بلاغ{" "}
+              <span className="font-bold text-slate-900">
+                {pendingAction.report.name}
+              </span>
+              ؟ لا يمكن التراجع عن هذا الإجراء.
+            </p>
+
+            <div className="modal-action mt-6 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={handleCloseActionModal}
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                className={`btn text-white ${
+                  pendingAction.status === "approved"
+                    ? "btn-success"
+                    : "btn-error"
+                }`}
+                onClick={handleConfirmAction}
+              >
+                {pendingAction.status === "approved"
+                  ? "نعم، وافق على البلاغ"
+                  : "نعم، ارفض البلاغ"}
+              </button>
+            </div>
+          </div>
+          <div className="modal-backdrop" onClick={handleCloseActionModal} />
+        </div>
+      )}
+
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error}
@@ -127,7 +199,7 @@ const ReportsTable = () => {
                     <div className="card-actions">
                       <Actions
                         report={report}
-                        onStatusChange={handleStatusChange}
+                        onRequestAction={handleOpenActionModal}
                         className="w-full [&>button]:flex-1"
                       />
                     </div>
@@ -171,9 +243,7 @@ const ReportsTable = () => {
                       <td className="border-e border-slate-200">
                         {report.place}
                         <br />
-                        <span className="badge badge-ghost badge-sm">
-                          {report.spot}
-                        </span>
+                        
                       </td>
                       <td className="hidden border-e border-slate-200 whitespace-nowrap lg:table-cell">
                         {report.date}
@@ -184,7 +254,7 @@ const ReportsTable = () => {
                       <td>
                         <Actions
                           report={report}
-                          onStatusChange={handleStatusChange}
+                          onRequestAction={handleOpenActionModal}
                         />
                       </td>
                     </tr>
