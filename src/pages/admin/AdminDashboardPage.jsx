@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button, Card, Chip, Separator, Skeleton } from "@heroui/react";
 import { CheckCircle2, Clock, PlusCircle, XCircle } from "lucide-react";
 import StatsCards from "../../layout/adminpanal/StatsCards";
-import { useAdminReports } from "../../context/adminReportsContext";
+import { useAdminRequests } from "../../context/adminRequestsContext";
 
 const DASHBOARD_CARDS = ["totalReports", "openReports"];
 
@@ -36,7 +36,7 @@ const STATUS_UI = {
 
 const AdminDashboardPage = () => {
   const navigate = useNavigate();
-  const { reports, stats, isLoading, error } = useAdminReports();
+  const { reports, stats, isLoading, error } = useAdminRequests();
 
   // Derive the latest 5 activities from the shared reports context
   const activities = useMemo(() => {

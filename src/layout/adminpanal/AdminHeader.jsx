@@ -149,7 +149,8 @@ export function Navbar({
 
 const adminLinks = [
   { to: "/admin", label: "لوحة التحكم", end: true },
-  { to: "/admin/requests", label: "البلاغات" },
+  { to: "/admin/requests", label: "طلبات النشر" },
+  { to: "/admin/reports", label: "الإبلاغات" },
   { to: "/admin/users", label: "المستخدمون" },
 ];
 

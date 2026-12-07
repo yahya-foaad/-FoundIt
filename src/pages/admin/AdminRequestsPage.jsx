@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useAdminReports } from "../../context/adminReportsContext.jsx";
+import { useAdminRequests } from "../../context/adminRequestsContext.jsx";
 
 const STATUS = {
   pending: { label: "قيد المراجعة", className: "badge-warning" },
@@ -26,7 +26,8 @@ const ItemInfo = ({ report }) => (
 );
 
 const Actions = ({ report, onRequestAction, className = "" }) => {
-  const isPending = report.status !== "approved" && report.status !== "rejected";
+  const isPending =
+    report.status !== "approved" && report.status !== "rejected";
 
   return (
     <div className={`flex items-center gap-2 ${className}`}>
@@ -56,7 +57,7 @@ const Actions = ({ report, onRequestAction, className = "" }) => {
 };
 
 const ReportsTable = () => {
-  const { reports, setReports, isLoading, error } = useAdminReports();
+  const { reports, setReports, isLoading, error } = useAdminRequests();
   const [pendingAction, setPendingAction] = useState(null);
 
   const handleOpenActionModal = (report, status) => {
@@ -73,11 +74,10 @@ const ReportsTable = () => {
 
     setReports((prevReports) =>
       prevReports.map((item) =>
-        item.id === report.id ? { ...item, status } : item
-      )
+        item.id === report.id ? { ...item, status } : item,
+      ),
     );
     setPendingAction(null);
-   
   };
 
   return (
@@ -93,7 +93,6 @@ const ReportsTable = () => {
           مراجعة طلبات نشر المعثورات واتخاذ الإجراءات المناسبة
         </p>
       </header>
-
 
       {/* DaisyUI Confirmation Modal */}
       {pendingAction && (
@@ -114,7 +113,8 @@ const ReportsTable = () => {
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
               هل أنت متأكد من{" "}
-              {pendingAction.status === "approved" ? "الموافقة على" : "رفض"} بلاغ{" "}
+              {pendingAction.status === "approved" ? "الموافقة على" : "رفض"}{" "}
+              بلاغ{" "}
               <span className="font-bold text-slate-900">
                 {pendingAction.report.name}
               </span>
@@ -243,7 +243,6 @@ const ReportsTable = () => {
                       <td className="border-e border-slate-200">
                         {report.place}
                         <br />
-                        
                       </td>
                       <td className="hidden border-e border-slate-200 whitespace-nowrap lg:table-cell">
                         {report.date}

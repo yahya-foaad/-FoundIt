@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useItems } from "../../context/ItemContext";
@@ -13,14 +14,18 @@ import {
   FiChevronLeft,
   FiChevronRight,
   FiArrowRight,
+  FiX,
 } from "react-icons/fi";
 import { FaHandshake } from "react-icons/fa";
 
 export default function ItemDetailsPage() {
   const { id } = useParams();
   const { items } = useItems();
+
   const [claimed, setClaimed] = useState(false);
   const [reported, setReported] = useState(false);
+  const [reportText, setReportText] = useState("");
+  const [isReportOpen, setIsReportOpen] = useState(false);
   const [imgIndex, setImgIndex] = useState(0);
 
   const item = items.find(
@@ -48,6 +53,7 @@ export default function ItemDetailsPage() {
 
   const images = item.images?.length ? item.images : [item.image];
   const name = item.name?.trim();
+
   const details = [
     { label: "مكان العثور", value: item.location, icon: <FiMapPin /> },
     { label: "المكان بالتحديد", value: item.place, icon: <FiBox /> },
@@ -56,12 +62,32 @@ export default function ItemDetailsPage() {
       value: formatDate(item.date),
       icon: <FiCalendar />,
     },
-    { label: "الحالة", value: "معثور عليه", icon: <FiCheckCircle /> },
+   
   ].filter((d) => d.value);
+
+  const handleReport = () => {
+    if (!reportText.trim()) return;
+
+    // TODO: Connect to the reporting API
+    console.log("Item report:", {
+      itemId: item.id,
+      description: reportText.trim(),
+    });
+
+    setReported(true);
+    setReportText("");
+    setIsReportOpen(false);
+  };
+
+  const closeReport = () => {
+    setReportText("");
+    setIsReportOpen(false);
+  };
 
   return (
     <div dir="rtl" className="min-h-screen bg-base-200 px-4 py-6">
       <div className="mx-auto max-w-6xl">
+
         {/* مسار التنقل */}
         <nav className="flex items-center gap-2 text-sm text-base-content/70">
           <Link to="/" className="text-primary">
@@ -72,7 +98,9 @@ export default function ItemDetailsPage() {
             الأغراض المعثور عليها
           </Link>
           <FiChevronLeft className="text-xs" />
-          <span className="font-bold text-base-content">تفاصيل الغرض</span>
+          <span className="font-bold text-base-content">
+            تفاصيل الغرض
+          </span>
         </nav>
 
         <h1 className="mt-3 mb-5 text-3xl font-extrabold text-base-content">
@@ -80,7 +108,8 @@ export default function ItemDetailsPage() {
         </h1>
 
         <div className="grid gap-6 rounded-3xl border border-base-300 bg-base-100 p-5 shadow-sm lg:grid-cols-2 lg:p-6">
-          {/* الصور (يمين) */}
+
+          {/* الصور */}
           <div>
             <div className="relative overflow-hidden rounded-2xl">
               <img
@@ -88,22 +117,22 @@ export default function ItemDetailsPage() {
                 alt={name}
                 className="h-72 w-full object-cover sm:h-96"
               />
-              <>
-                <button
-                  onClick={() => setImgIndex((imgIndex + 1) % images.length)}
-                  className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-base-100/90 text-base-content shadow"
-                >
-                  <FiChevronLeft />
-                </button>
-                <button
-                  onClick={() =>
-                    setImgIndex((imgIndex - 1 + images.length) % images.length)
-                  }
-                  className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-base-100/90 text-base-content shadow"
-                >
-                  <FiChevronRight />
-                </button>
-              </>
+
+              <button
+                onClick={() => setImgIndex((imgIndex + 1) % images.length)}
+                className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-base-100/90 text-base-content shadow"
+              >
+                <FiChevronLeft />
+              </button>
+
+              <button
+                onClick={() =>
+                  setImgIndex((imgIndex - 1 + images.length) % images.length)
+                }
+                className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-base-100/90 text-base-content shadow"
+              >
+                <FiChevronRight />
+              </button>
             </div>
 
             <div className="mt-3 grid grid-cols-4 gap-3">
@@ -114,19 +143,18 @@ export default function ItemDetailsPage() {
                   alt=""
                   onClick={() => setImgIndex(i)}
                   className={`h-16 w-full cursor-pointer rounded-xl border-2 object-cover ${
-                    i === imgIndex ? "border-primary" : "border-transparent"
+                    i === imgIndex
+                      ? "border-primary"
+                      : "border-transparent"
                   }`}
                 />
               ))}
             </div>
           </div>
 
-          {/* البيانات (شمال) */}
+          {/* البيانات */}
           <div className="flex flex-col">
-            <span className="flex w-fit items-center gap-1 rounded-full bg-green-600 px-4 py-1 text-sm font-bold text-white">
-              <FiCheck /> معثور عليه
-            </span>
-
+           
             <h2 className="mt-3 text-3xl font-extrabold text-primary">
               {name}
             </h2>
@@ -146,19 +174,53 @@ export default function ItemDetailsPage() {
               ))}
             </ul>
 
+            {/* Actions */}
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button
-                onClick={() => setClaimed(true)}
-                disabled={claimed}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-3 font-bold text-white shadow hover:opacity-90"
-              >
-                <FaHandshake className="text-xl" />
-                {claimed ? "طلبك اتسجل" : "المطالبة بالغرض"}
-              </button>
+  onClick={() => setClaimed(true)}
+  disabled={claimed}
+  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-3 font-bold text-white shadow hover:opacity-90 disabled:opacity-60"
+>
+  <FaHandshake className="text-xl" />
+  {claimed ? "تم عرض التعليمات" : "المطالبة بالغرض"}
+</button>
+
+{claimed && (
+  <div
+    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
+    onClick={() => setClaimed(false)}
+  >
+    <div
+      dir="rtl"
+      className="w-full max-w-sm rounded-2xl border border-base-300 bg-base-100 p-6 text-center shadow-2xl"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <FaHandshake className="text-3xl" />
+      </div>
+
+      <h3 className="mt-4 text-xl font-extrabold text-base-content">
+        المطالبة بالغرض
+      </h3>
+
+      <p className="mt-3 text-base leading-8 text-base-content/70">
+        الرجاء التوجه لمكتب الأمن
+      </p>
+
+      <button
+        onClick={() => setClaimed(false)}
+        className="btn btn-primary mt-6 w-full"
+      >
+        حسناً
+      </button>
+    </div>
+  </div>
+)}
+
               <button
-                onClick={() => setReported(true)}
+                onClick={() => setIsReportOpen(true)}
                 disabled={reported}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-base-300 bg-base-100 py-3 font-bold text-base-content hover:bg-base-200"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-base-300 bg-base-100 py-3 font-bold text-base-content hover:bg-base-200 disabled:opacity-60"
               >
                 <FiFlag />
                 {reported ? "البلاغ اتسجل" : "الإبلاغ عن مشكلة"}
@@ -175,6 +237,77 @@ export default function ItemDetailsPage() {
           </div>
         </div>
       </div>
+
+      {/* Report Issue Modal */}
+      {isReportOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
+          onClick={closeReport}
+        >
+          <div
+            dir="rtl"
+            className="w-full max-w-lg rounded-2xl border border-base-300 bg-base-100 p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between">
+              <h3 className="text-xl font-extrabold text-base-content">
+                الإبلاغ عن مشكلة
+              </h3>
+
+              <button
+                onClick={closeReport}
+                className="btn btn-circle btn-ghost btn-sm"
+                aria-label="إغلاق"
+              >
+                <FiX className="text-lg" />
+              </button>
+            </div>
+
+            <p className="mt-2 text-sm leading-6 text-base-content/60">
+              يرجى وصف المشكلة التي واجهتك بخصوص هذا الغرض.
+            </p>
+
+            {/* Textarea */}
+            <div className="mt-5">
+              <label className="mb-2 block text-sm font-bold text-base-content">
+                وصف المشكلة
+              </label>
+
+              <textarea
+                value={reportText}
+                onChange={(e) => setReportText(e.target.value)}
+                placeholder="اكتب تفاصيل المشكلة هنا..."
+                className="textarea textarea-bordered min-h-36 w-full bg-base-200 text-base-content focus:border-primary"
+                maxLength={1000}
+              />
+
+              <div className="mt-1 text-left text-xs text-base-content/50">
+                {reportText.length}/1000
+              </div>
+            </div>
+
+            {/* Modal Buttons */}
+            <div className="mt-6 flex gap-3">
+              <button
+                onClick={handleReport}
+                disabled={!reportText.trim()}
+                className="btn btn-primary flex-1"
+              >
+                <FiFlag />
+                تأكيد الإبلاغ
+              </button>
+
+              <button
+                onClick={closeReport}
+                className="btn btn-ghost flex-1 border border-base-300"
+              >
+                إلغاء
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
