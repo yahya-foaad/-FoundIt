@@ -5,9 +5,7 @@ import { MdOutlineLock } from "react-icons/md";
 import { useAuth } from "../AuthContext";
 import { useState } from "react";
 
-const API_URL =
-  "https://login-mock-d799cf.mock.minarady94-24614.postman.dev/login";
-
+const API_URL = "http://localhost:5000/api/auth";
 const inputCls =
   "w-full py-2.5 pr-10 text-sm text-base-content placeholder:text-base-content/50 rounded-xl border border-base-300 bg-base-100 focus:border-primary text-right focus:outline-none";
 const iconCls =
@@ -26,26 +24,23 @@ const LoginCard = () => {
 
     setLoading(true);
     try {
-      const res = await fetch(API_URL, {
+      const res = await fetch(`${API_URL}/login`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: data.email, password: data.password }),
       });
-
       const result = await res.json();
-      console.log("status:", res.status, "response:", result);
 
       if (!res.ok) {
-        setError("البريد الإلكتروني أو كلمة المرور غير صحيحة");
+        setError(
+          res.status === 401
+            ? "البريد الإلكتروني أو كلمة المرور غير صحيحة"
+            : result.message || "حصل خطأ، حاول مرة تانية",
+        );
         return;
       }
 
-      const user = result.user;
-
-      login({
-        name: user.name,
-        role: user.role ?? "طالب جامعي",
-        image: user.image || "/images/default-avatar.png",
-      });
+      login({ ...result.user, token: result.token });
       navigate("/");
     } catch (err) {
       console.error("error:", err);
@@ -54,7 +49,6 @@ const LoginCard = () => {
       setLoading(false);
     }
   };
-
   return (
     <div className="flex-1 w-full flex items-center justify-center p-4 sm:p-8">
       <Form
