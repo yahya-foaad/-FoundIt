@@ -8,10 +8,9 @@ import { HiOutlinePhotograph } from "react-icons/hi";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { useAuth } from "../AuthContext";
 
-const API_URL =
-  "https://login-mock-d799cf.mock.minarady94-24614.postman.dev/register";
+const API_URL = "http://localhost:5000/api/auth";
 
-const resizeImage = (file, size = 200) =>
+const resizeImage = (file, size = 400) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = reject;
@@ -21,12 +20,17 @@ const resizeImage = (file, size = 200) =>
       img.onload = () => {
         const scale = Math.min(size / img.width, size / img.height, 1);
         const canvas = document.createElement("canvas");
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
         canvas
           .getContext("2d")
           .drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.8));
+        canvas.toBlob(
+          (blob) =>
+            blob ? resolve(blob) : reject(new Error("فشل تجهيز الصورة")),
+          "image/jpeg",
+          0.8,
+        );
       };
       img.src = reader.result;
     };
@@ -105,40 +109,27 @@ const CreatCard = () => {
 
     setLoading(true);
     try {
-      const imageData = await resizeImage(userImage);
+      const imageBlob = await resizeImage(userImage);
 
-      const payload = {
-        name: fullName,
-        email: email,
-        phone: phone,
-        password: password,
-        age: 21,
-        role: "طالب جامعي",
-        image: imageData,
-      };
+      const body = new FormData();
+      body.append("name", fullName);
+      body.append("email", email);
+      body.append("phone", phone);
+      body.append("password", password);
+      body.append("image", imageBlob, "avatar.jpg");
 
-      // من غير headers عشان منرجعش لمشكلة الـ CORS
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
-
+      // متحطش Content-Type، المتصفح بيظبطه مع الـ boundary
+      const res = await fetch(`${API_URL}/register`, { method: "POST", body });
       const result = await res.json();
-      console.log("status:", res.status, "response:", result);
 
       if (!res.ok) {
         setError(result.message || "تعذّر إنشاء الحساب، حاول مرة تانية");
         return;
       }
 
-      login({
-        name: fullName,
-        role: "طالب جامعي",
-        image: imageData,
-      });
+      login({ ...result.user, token: result.token });
       navigate("/");
     } catch (err) {
-      console.error("error:", err);
       setError("حصل خطأ في الاتصال بالسيرفر: " + err.message);
     } finally {
       setLoading(false);
