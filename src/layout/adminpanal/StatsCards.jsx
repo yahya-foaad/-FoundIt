@@ -1,26 +1,27 @@
+
 import { useMemo } from "react";
 import { Card, Skeleton } from "@heroui/react";
 import { ClipboardList, Search, Users } from "lucide-react";
 
 const DEFAULT_STATS = {
-  totalReports: 0,
-  openReports: 0,
+  totalRequests: 0,
+  pendingRequests: 0,
   totalUsers: 0,
 };
 
 const CARDS_CONFIG = [
   {
-    key: "totalReports",
-    title: "إجمالي البلاغات",
-    iconLabel: "أيقونة إجمالي البلاغات",
+    key: "totalRequests",
+    title: "إجمالي الطلبات",
+    iconLabel: "أيقونة إجمالي الطلبات",
     Icon: ClipboardList,
     iconWrapperClass:
       "bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400",
   },
   {
-    key: "openReports",
-    title: "بلاغات قيد الانتظار",
-    iconLabel: "أيقونة البلاغات المفتوحة",
+    key: "pendingRequests",
+    title: "طلبات قيد المراجعة",
+    iconLabel: "أيقونة الطلبات قيد المراجعة",
     Icon: Search,
     iconWrapperClass:
       "bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400",
@@ -37,7 +38,7 @@ const CARDS_CONFIG = [
 
 export default function StatsCards({
   stats,
-  cardKeys, // e.g. ["totalUsers"]; leave undefined to show all cards
+  cardKeys,
   gridClassName = "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
   isLoading = false,
 }) {

@@ -1,5 +1,5 @@
 import { Route, Routes, Outlet } from "react-router-dom";
-import ItemsContext from "./../../context/ItemContext";
+import UserRequestsContext from "./../../context/userRequestsContext.jsx";
 import Header from "./Header";
 import LoginPage from "./../../pages/auth/LoginPage";
 import SignupPage from "./../../pages/auth/SignupPage";
@@ -7,16 +7,19 @@ import ProtectedRoute from "./../adminpanal/ProtectedRoute";
 import HomePage from "./../../pages/home/HomePage";
 import ItemsPage from "./../../pages/items/ItemsPage";
 import ItemDetailsPage from "./../../pages/items/ItemDetailsPage";
-import ReportFormPage from "./../../pages/report/ReportFormPage";
-import EditFormPage from "./../../pages/profile/EditFormPage";
+import RequestFormPage from "../../pages/report/RequestFormPage.jsx";
+import EditRequestPage from "./../../pages/profile/EditRequestPage";
 import ProfilePage from "./../../pages/profile/ProfilePage";
 import Page404 from "./Page404";
 import Footer from "./Footer";
 
+// import NotFoundPage from "../../pages/static/NotFoundPage";
+// import RequestForm from "../../pages/report/RequestForm.jsx";
+
 export default function PublicSite() {
   return (
     <>
-      <ItemsContext>
+      <UserRequestsContext>
         <Header />
         <main>
           <Routes>
@@ -24,22 +27,26 @@ export default function PublicSite() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/" element={<HomePage />} />
+
             {/* محمية: لازم تسجيل دخول */}
             <Route
               element={
                 <ProtectedRoute>
                   <Outlet />
                 </ProtectedRoute>
-              }>
+              }
+            >
               <Route path="/items">
                 <Route index element={<ItemsPage />} />
                 <Route path=":id" element={<ItemDetailsPage />} />
               </Route>
 
               <Route path="/report">
-                <Route index element={<ReportFormPage />} />
-                <Route path="edit/:id" element={<EditFormPage />} />
+                <Route index element={<RequestFormPage />} />
+                <Route path="edit/:id" element={<EditRequestPage />} />
               </Route>
+
+              
 
               <Route path="/profile/*" element={<ProfilePage />} />
             </Route>
@@ -48,7 +55,7 @@ export default function PublicSite() {
           </Routes>
         </main>
         <Footer />
-      </ItemsContext>
+      </UserRequestsContext>
     </>
   );
 }

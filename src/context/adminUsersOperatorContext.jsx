@@ -4,6 +4,8 @@ import initialUsers from "../data/users.js";
 
 const AdminUsersOperatorContext = createContext();
 
+const API_URL = "YOUR_ADMIN_USERS_API_ENDPOINT";
+
 const AdminUsersOperatorProvider = ({ children }) => {
   const [users, setUsers] = useState(() =>
     initialUsers.map((user) => ({
@@ -16,56 +18,89 @@ const AdminUsersOperatorProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
   // Helper to handle API responses
-  // const handleResponse = async (res) => {
-  //   const data = await res.json();
-  //
-  //   if (!res.ok) {
-  //     throw new Error(data.message || "Something went wrong");
-  //   }
-  //
-  //   return data;
-  // };
+  /*
+  const handleResponse = async (res) => {
+    const result = await res.json();
+
+    if (!res.ok) {
+      throw new Error(result.message || "Something went wrong");
+    }
+
+    return result;
+  };
+  */
 
   // 1. GET ALL USERS
   const getAllUsers = async () => {
-    // Backend implementation:
-    // const res = await fetch(API_URL, {
-    //   method: "GET",
-    //   credentials: "include",
-    // });
-    //
-    // const data = await handleResponse(res);
-    // setUsers(data.data.users);
+    /*
+    try {
+      setIsLoading(true);
+      setError(null);
+
+      const res = await fetch(API_URL, {
+        method: "GET",
+        credentials: "include",
+      });
+
+      const result = await handleResponse(res);
+
+      // Backend: result.data.users
+      setUsers(result.data.users);
+
+      return result.data.users;
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+    */
 
     return users;
   };
 
   // 2. GET SINGLE USER DETAILS
-  const getSingleUserDetail = (id) => {
-    // Backend implementation:
-    // const res = await fetch(`${API_URL}/${id}`, {
-    //   method: "GET",
-    //   credentials: "include",
-    // });
-    //
-    // const data = await handleResponse(res);
-    // return data.data.user;
+  // 2. GET SINGLE USER DETAILS
+const getSingleUserDetail = (id) => {
+  /*
+  const res = await fetch(`${API_URL}/${id}`, {
+    method: "GET",
+    credentials: "include",
+  });
 
-    return users.find((user) => user.id === id) ?? null;
-  };
+  const result = await handleResponse(res);
 
+  // Backend: result.data.user
+  return result.data.user;
+  */
+
+  return users.find((user) => user.id === id) ?? null;
+};
   // 3. PATCH USER ROLE
   const updateUserRole = async (id, role) => {
-    // Backend implementation:
-    // const res = await fetch(`${API_URL}/${id}/role`, {
-    //   method: "PATCH",
-    //   credentials: "include",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify({ role }),
-    // });
-    //
-    // const data = await handleResponse(res);
-    // const updatedUser = data.data;
+    /*
+    const res = await fetch(`${API_URL}/${id}/role`, {
+      method: "PATCH",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ role }),
+    });
+
+    const result = await handleResponse(res);
+
+    // Backend response expected: result.data
+    const updatedUser = result.data;
+
+    setUsers((prevUsers) =>
+      prevUsers.map((user) =>
+        user.id === id ? { ...user, ...updatedUser } : user
+      )
+    );
+
+    return updatedUser;
+    */
 
     setUsers((prevUsers) =>
       prevUsers.map((user) =>
@@ -78,16 +113,29 @@ const AdminUsersOperatorProvider = ({ children }) => {
 
   // 4. PATCH USER STATUS
   const toggleUserStatus = async (id, status) => {
-    // Backend implementation:
-    // const res = await fetch(`${API_URL}/${id}/status`, {
-    //   method: "PATCH",
-    //   credentials: "include",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify({ status }),
-    // });
-    //
-    // const data = await handleResponse(res);
-    // const updatedUser = data.data;
+    /*
+    const res = await fetch(`${API_URL}/${id}/status`, {
+      method: "PATCH",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status }),
+    });
+
+    const result = await handleResponse(res);
+
+    // Backend response expected: result.data
+    const updatedUser = result.data;
+
+    setUsers((prevUsers) =>
+      prevUsers.map((user) =>
+        user.id === id ? { ...user, ...updatedUser } : user
+      )
+    );
+
+    return updatedUser;
+    */
 
     setUsers((prevUsers) =>
       prevUsers.map((user) =>
@@ -100,13 +148,20 @@ const AdminUsersOperatorProvider = ({ children }) => {
 
   // 5. DELETE USER
   const deleteUser = async (id) => {
-    // Backend implementation:
-    // const res = await fetch(`${API_URL}/${id}`, {
-    //   method: "DELETE",
-    //   credentials: "include",
-    // });
-    //
-    // await handleResponse(res);
+    /*
+    const res = await fetch(`${API_URL}/${id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+
+    const result = await handleResponse(res);
+
+    setUsers((prevUsers) =>
+      prevUsers.filter((user) => user.id !== id)
+    );
+
+    return result.data;
+    */
 
     setUsers((prevUsers) =>
       prevUsers.filter((user) => user.id !== id),

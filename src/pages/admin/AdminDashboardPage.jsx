@@ -1,61 +1,53 @@
+
 import React, { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, Card, Chip, Separator, Skeleton } from "@heroui/react";
-import { CheckCircle2, Clock, PlusCircle, XCircle } from "lucide-react";
+import {
+  Button,
+  Card,
+  Chip,
+  Separator,
+  Skeleton,
+} from "@heroui/react";
+import { Clock, PlusCircle } from "lucide-react";
+
 import StatsCards from "../../layout/adminpanal/StatsCards";
 import { useAdminRequests } from "../../context/adminRequestsContext";
 
-const DASHBOARD_CARDS = ["totalReports", "openReports"];
-
-const STATUS_UI = {
-  pending: {
-    actionText: "أضاف بلاغاً جديداً عن العثور على",
-    statusLabel: "بلاغ جديد",
-    chipColor: "accent",
-    Icon: PlusCircle,
-    iconWrapperClass:
-      "bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400",
-  },
-  approved: {
-    actionText: "تمت الموافقة على بلاغ",
-    statusLabel: "تم الحل",
-    chipColor: "success",
-    Icon: CheckCircle2,
-    iconWrapperClass:
-      "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400",
-  },
-  rejected: {
-    actionText: "تم رفض بلاغ",
-    statusLabel: "مرفوض",
-    chipColor: "danger",
-    Icon: XCircle,
-    iconWrapperClass:
-      "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400",
-  },
-};
+const DASHBOARD_CARDS = ["totalRequests", "pendingRequests"];
 
 const AdminDashboardPage = () => {
   const navigate = useNavigate();
-  const { reports, stats, isLoading, error } = useAdminRequests();
 
-  // Derive the latest 5 activities from the shared reports context
+  const { requests, stats, isLoading, error } = useAdminRequests();
+
+  // Get only the latest 5 requests waiting for review
   const activities = useMemo(() => {
-    return (reports || []).slice(0, 5).map((report) => {
-      const ui = STATUS_UI[report.status] || STATUS_UI.pending;
-
-      return {
-        id: report.id,
-        user: report.finder || "مستخدم",
-        action: `${ui.actionText} ${report.name}`,
-        location: `${report.place}${report.spot ? ` - ${report.spot}` : ""}`,
-        time: report.date,
-        statusLabel: ui.statusLabel,
-        chipColor: ui.chipColor,
-        Icon: ui.Icon,
-        iconWrapperClass: ui.iconWrapperClass,
-      };
-    });
-  }, [reports]);
+    return (requests || [])
+      .filter((request) => request.status === "review")
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt || b.date) -
+          new Date(a.createdAt || a.date)
+      )
+      .slice(0, 5)
+      .map((request) => ({
+        id: request._id || request.id,
+        user: request.user?.name || "مستخدم",
+        action: `أضاف طلباً جديداً للعثور على ${request.name}`,
+        location: [
+          request.location,
+          request.place,
+        ]
+          .filter(Boolean)
+          .join(" - "),
+        time: request.createdAt || request.date,
+        statusLabel: "قيد المراجعة",
+        chipColor: "warning",
+        Icon: PlusCircle,
+        iconWrapperClass:
+          "bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400",
+      }));
+  }, [requests]);
 
   const handleViewAll = () => {
     navigate("requests");
@@ -71,8 +63,9 @@ const AdminDashboardPage = () => {
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
           لوحة تحكم المسؤول
         </h1>
+
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          نظرة عامة على بلاغات المفقودات والنشاط اليومي في الكلية
+          نظرة عامة على طلبات العثور والنشاط اليومي في الكلية
         </p>
       </header>
 
@@ -90,16 +83,20 @@ const AdminDashboardPage = () => {
         gridClassName="grid-cols-1 sm:grid-cols-2 lg:w-3/5 xl:w-1/2"
       />
 
-      {/* قسم النشاط الأخير */}
-      <section aria-label="النشاط الأخير" className="w-full">
+      {/* قسم أحدث الطلبات */}
+      <section
+        aria-label="أحدث الطلبات قيد المراجعة"
+        className="w-full"
+      >
         <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <Card.Header className="flex flex-col gap-3 p-5 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-start">
               <Card.Title className="text-lg font-bold text-slate-900 dark:text-white">
-                النشاط الأخير
+                أحدث الطلبات
               </Card.Title>
+
               <Card.Description className="mt-0.5 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
-                آخر التحديثات والبلاغات المسجلة في النظام
+                أحدث طلبات العثور التي تنتظر مراجعة المسؤول
               </Card.Description>
             </div>
 
@@ -109,7 +106,7 @@ const AdminDashboardPage = () => {
               onPress={handleViewAll}
               className="w-full shrink-0 sm:w-auto"
             >
-              عرض الكل
+              عرض كل الطلبات
             </Button>
           </Card.Header>
 
@@ -125,18 +122,20 @@ const AdminDashboardPage = () => {
                   >
                     <div className="flex flex-1 items-center gap-3">
                       <Skeleton className="size-10 shrink-0 rounded-xl" />
+
                       <div className="flex-1 space-y-2">
                         <Skeleton className="h-4 w-3/4 rounded-md" />
                         <Skeleton className="h-3 w-1/3 rounded-md" />
                       </div>
                     </div>
+
                     <Skeleton className="h-6 w-20 rounded-full" />
                   </div>
                 ))}
               </div>
             ) : activities.length === 0 ? (
               <p className="py-6 text-center text-sm text-slate-500">
-                لا توجد أنشطة مسجلة حالياً
+                لا توجد طلبات قيد المراجعة حالياً
               </p>
             ) : (
               <div className="flex flex-col">
@@ -164,14 +163,29 @@ const AdminDashboardPage = () => {
                             </p>
 
                             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                              <span>{item.location}</span>
-                              <span aria-hidden="true">•</span>
+                              {item.location && (
+                                <>
+                                  <span>{item.location}</span>
+                                  <span aria-hidden="true">•</span>
+                                </>
+                              )}
+
                               <span className="inline-flex items-center gap-1">
                                 <Clock
                                   className="size-3.5"
                                   aria-hidden="true"
                                 />
-                                {item.time}
+
+                                {item.time
+                                  ? new Date(item.time).toLocaleDateString(
+                                      "ar-EG",
+                                      {
+                                        day: "2-digit",
+                                        month: "long",
+                                        year: "numeric",
+                                      }
+                                    )
+                                  : "تاريخ غير متاح"}
                               </span>
                             </div>
                           </div>
@@ -189,7 +203,9 @@ const AdminDashboardPage = () => {
                         </div>
                       </div>
 
-                      {index < activities.length - 1 && <Separator />}
+                      {index < activities.length - 1 && (
+                        <Separator />
+                      )}
                     </React.Fragment>
                   );
                 })}

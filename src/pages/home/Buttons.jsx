@@ -22,7 +22,7 @@ const Buttons = () => {
       descClass: "text-neutral-content/70",
     },
     {
-      to: "/profile/MyReportPage",
+      to: "/profile/MyRequestsPage",
       title: "ابلاغاتي ",
       desc: "تابع تطورات بلاغاتك بسهوله",
       icon: FiPlusCircle,

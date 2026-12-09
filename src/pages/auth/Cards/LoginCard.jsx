@@ -5,8 +5,9 @@ import { MdOutlineLock } from "react-icons/md";
 import { useAuth } from "../AuthContext";
 import { useState } from "react";
 
-const API_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api/auth";
+const API_URL = `${
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+}/api/auth`;
 const inputCls =
   "w-full py-2.5 pr-10 text-sm text-base-content placeholder:text-base-content/50 rounded-xl border border-base-300 bg-base-100 focus:border-primary text-right focus:outline-none";
 const iconCls =
