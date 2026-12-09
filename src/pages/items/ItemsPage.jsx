@@ -1,15 +1,18 @@
+
 import { FiSearch } from "react-icons/fi";
 import { MdSort } from "react-icons/md";
 import { useState } from "react";
 import ItemCard from "../../components/ItemCard";
-import { useItems } from "../../context/ItemContext";
+import { useUserRequests } from "../../context/userRequestsContext";
 
 export default function ItemsPage() {
-  const { items: allItems } = useItems();
+  const { requests: allItems } = useUserRequests();
+
   const [query, setQuery] = useState("");
   const [newestFirst, setNewestFirst] = useState(true);
 
   const q = query.trim().toLowerCase();
+
   const items = allItems
     .filter((i) => i.status === "approved")
     .filter(
@@ -60,14 +63,15 @@ export default function ItemsPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="دوّر على غرض (مثلًا: شنطة، نضارة، موبايل...)"
-            className="w-full rounded-full border border-base-300 bg-base-100 py-4 pr-14 pl-4 text-sm text-base-content shadow-sm outline-none placeholder:text-base-content/50 focus:border-primary  "
+            className="w-full rounded-full border border-base-300 bg-base-100 py-4 pr-14 pl-4 text-sm text-base-content shadow-sm outline-none placeholder:text-base-content/50 focus:border-primary"
           />
         </div>
 
         {/* الترتيب */}
         <button
           onClick={() => setNewestFirst((v) => !v)}
-          className="flex items-center gap-2 rounded-full border border-base-300 bg-base-100 px-5 py-2 text-sm font-bold text-base-content shadow-sm">
+          className="flex items-center gap-2 rounded-full border border-base-300 bg-base-100 px-5 py-2 text-sm font-bold text-base-content shadow-sm"
+        >
           <MdSort className="text-lg" />
           ترتيب: {newestFirst ? "الأحدث" : "الأقدم"}
         </button>
@@ -75,9 +79,10 @@ export default function ItemsPage() {
         {/* الكروت */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) => (
-            <ItemCard key={item.id} item={item} />
+            <ItemCard key={item._id || item.id} item={item} />
           ))}
         </div>
+
         {items.length === 0 && (
           <p className="py-10 text-center text-base-content/70">
             مفيش أغراض مطابقة للبحث.

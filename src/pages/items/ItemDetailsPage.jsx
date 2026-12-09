@@ -1,16 +1,14 @@
 
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useItems } from "../../context/ItemContext";
+import { useUserRequests } from "../../context/userRequestsContext";
 import { formatDate } from "../../components/formatDate";
 import {
   FiHome,
   FiBox,
   FiMapPin,
   FiCalendar,
-  FiCheckCircle,
   FiFlag,
-  FiCheck,
   FiChevronLeft,
   FiChevronRight,
   FiArrowRight,
@@ -20,7 +18,7 @@ import { FaHandshake } from "react-icons/fa";
 
 export default function ItemDetailsPage() {
   const { id } = useParams();
-  const { items } = useItems();
+  const { requests: items } = useUserRequests();
 
   const [claimed, setClaimed] = useState(false);
   const [reported, setReported] = useState(false);
@@ -29,7 +27,9 @@ export default function ItemDetailsPage() {
   const [imgIndex, setImgIndex] = useState(0);
 
   const item = items.find(
-    (i) => String(i.id) === String(id) && i.status === "approved",
+    (i) =>
+      String(i._id || i.id) === String(id) &&
+      i.status === "approved",
   );
 
   if (!item) {
@@ -49,10 +49,13 @@ export default function ItemDetailsPage() {
         </Link>
       </div>
     );
+    
   }
 
-  const images = item.images?.length ? item.images : [item.image];
-  const name = item.name?.trim();
+  // FakeItem image is an array of objects: [{ imgUrl, img_id }]
+  const images = item.image?.map((img) => img.imgUrl).filter(Boolean) || [];
+
+const name = item.name?.trim();
 
   const details = [
     { label: "مكان العثور", value: item.location, icon: <FiMapPin /> },
@@ -62,22 +65,44 @@ export default function ItemDetailsPage() {
       value: formatDate(item.date),
       icon: <FiCalendar />,
     },
-   
   ].filter((d) => d.value);
 
-  const handleReport = () => {
-    if (!reportText.trim()) return;
+  const handleReport = async () => {
+  if (!reportText.trim()) return;
 
-    // TODO: Connect to the reporting API
-    console.log("Item report:", {
-      itemId: item.id,
-      description: reportText.trim(),
-    });
+  try {
+    const userId = "YOUR_TEST_USER_ID";
+    //  const userId = user._id || user.id;// Replace with a real user ID
+    const itemId = item._id || item.id;
+
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL}fake-items/${itemId}/report?userId=${userId}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          description: reportText.trim(),
+        }),
+      },
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Failed to submit report");
+    }
 
     setReported(true);
     setReportText("");
     setIsReportOpen(false);
-  };
+
+  } catch (error) {
+    console.error("Report submission error:", error);
+    alert(error.message || "حدث خطأ أثناء إرسال البلاغ");
+  }
+};
 
   const closeReport = () => {
     setReportText("");
@@ -113,26 +138,34 @@ export default function ItemDetailsPage() {
           <div>
             <div className="relative overflow-hidden rounded-2xl">
               <img
-                src={images[imgIndex]}
+                src={images[imgIndex] || ""}
                 alt={name}
                 className="h-72 w-full object-cover sm:h-96"
               />
 
-              <button
-                onClick={() => setImgIndex((imgIndex + 1) % images.length)}
-                className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-base-100/90 text-base-content shadow"
-              >
-                <FiChevronLeft />
-              </button>
+              {images.length > 1 && (
+                <>
+                  <button
+                    onClick={() =>
+                      setImgIndex((imgIndex + 1) % images.length)
+                    }
+                    className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-base-100/90 text-base-content shadow"
+                  >
+                    <FiChevronLeft />
+                  </button>
 
-              <button
-                onClick={() =>
-                  setImgIndex((imgIndex - 1 + images.length) % images.length)
-                }
-                className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-base-100/90 text-base-content shadow"
-              >
-                <FiChevronRight />
-              </button>
+                  <button
+                    onClick={() =>
+                      setImgIndex(
+                        (imgIndex - 1 + images.length) % images.length,
+                      )
+                    }
+                    className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-base-100/90 text-base-content shadow"
+                  >
+                    <FiChevronRight />
+                  </button>
+                </>
+              )}
             </div>
 
             <div className="mt-3 grid grid-cols-4 gap-3">
@@ -154,7 +187,7 @@ export default function ItemDetailsPage() {
 
           {/* البيانات */}
           <div className="flex flex-col">
-           
+
             <h2 className="mt-3 text-3xl font-extrabold text-primary">
               {name}
             </h2>
@@ -177,45 +210,45 @@ export default function ItemDetailsPage() {
             {/* Actions */}
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button
-  onClick={() => setClaimed(true)}
-  disabled={claimed}
-  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-3 font-bold text-white shadow hover:opacity-90 disabled:opacity-60"
->
-  <FaHandshake className="text-xl" />
-  {claimed ? "تم عرض التعليمات" : "المطالبة بالغرض"}
-</button>
+                onClick={() => setClaimed(true)}
+                disabled={claimed}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-3 font-bold text-white shadow hover:opacity-90 disabled:opacity-60"
+              >
+                <FaHandshake className="text-xl" />
+                {claimed ? "تم عرض التعليمات" : "المطالبة بالغرض"}
+              </button>
 
-{claimed && (
-  <div
-    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
-    onClick={() => setClaimed(false)}
-  >
-    <div
-      dir="rtl"
-      className="w-full max-w-sm rounded-2xl border border-base-300 bg-base-100 p-6 text-center shadow-2xl"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <FaHandshake className="text-3xl" />
-      </div>
+              {claimed && (
+                <div
+                  className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
+                  onClick={() => setClaimed(false)}
+                >
+                  <div
+                    dir="rtl"
+                    className="w-full max-w-sm rounded-2xl border border-base-300 bg-base-100 p-6 text-center shadow-2xl"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <FaHandshake className="text-3xl" />
+                    </div>
 
-      <h3 className="mt-4 text-xl font-extrabold text-base-content">
-        المطالبة بالغرض
-      </h3>
+                    <h3 className="mt-4 text-xl font-extrabold text-base-content">
+                      المطالبة بالغرض
+                    </h3>
 
-      <p className="mt-3 text-base leading-8 text-base-content/70">
-        الرجاء التوجه لمكتب الأمن
-      </p>
+                    <p className="mt-3 text-base leading-8 text-base-content/70">
+                      الرجاء التوجه لمكتب الأمن
+                    </p>
 
-      <button
-        onClick={() => setClaimed(false)}
-        className="btn btn-primary mt-6 w-full"
-      >
-        حسناً
-      </button>
-    </div>
-  </div>
-)}
+                    <button
+                      onClick={() => setClaimed(false)}
+                      className="btn btn-primary mt-6 w-full"
+                    >
+                      حسناً
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <button
                 onClick={() => setIsReportOpen(true)}

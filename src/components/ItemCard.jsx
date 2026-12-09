@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { FiCalendar } from "react-icons/fi";
 import { formatDate } from "./formatDate";
@@ -5,11 +6,11 @@ import { formatDate } from "./formatDate";
 export default function ItemCard({ item }) {
   return (
     <Link
-      to={`/items/${item.id}`}
+      to={`/items/${item._id || item.id}`}
       className="flex items-center gap-3 rounded-2xl bg-base-100 p-3 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
     >
       <img
-        src={item.image}
+        src={item.image?.[0]?.imgUrl || ""}
         alt={item.name}
         className="h-24 w-24 shrink-0 rounded-xl object-cover"
       />
