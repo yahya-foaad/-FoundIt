@@ -8,8 +8,8 @@ import { HiOutlinePhotograph } from "react-icons/hi";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { useAuth } from "../AuthContext";
 
-const API_URL = "http://localhost:5000/api/auth";
-
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api/auth";
 const resizeImage = (file, size = 400) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
