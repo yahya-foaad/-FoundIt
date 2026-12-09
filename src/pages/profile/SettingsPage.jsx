@@ -186,10 +186,10 @@ const handleSave = async (e) => {
 
       {/* Footer Actions */}
       <div className="flex justify-center items-center mt-6">
-  <button type="submit" className="btn btn-neutral px-8">
-    حفظ
-  </button>
-</div>
+        <button type="submit" className="btn btn-neutral px-8">
+          حفظ
+        </button>
+      </div>
     </form>
   );
 };
