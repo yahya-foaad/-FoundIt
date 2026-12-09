@@ -196,19 +196,11 @@ export default function ReportFormPage() {
 
   return (
     <div
-<<<<<<< HEAD:src/pages/report/ReportFormPage.jsx
       className="min-h-screen bg-base-200 py-10 px-4 sm:px-6 lg:px-8"
-      dir="rtl">
-      <div className="max-w-2xl mx-auto bg-base-100 text-base-content p-8 rounded-2xl shadow-sm border border-base-300">
-        <div className="flex items-center gap-3 mb-8 border-b border-base-300 pb-4">
-=======
-      className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8"
       dir="rtl"
     >
-      <div className="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-8 border-b pb-4">
->>>>>>> 9f6bf6f (Update RequestForm and App):src/pages/report/RequestForm.jsx
+      <div className="max-w-2xl mx-auto bg-base-100 text-base-content p-8 rounded-2xl shadow-sm border border-base-300">
+        <div className="flex items-center gap-3 mb-8 border-b border-base-300 pb-4">
           <span className="text-3xl">🔍</span>
           <h1 className="text-2xl font-bold text-base-content">بلاغ جديد</h1>
         </div>
@@ -256,27 +248,16 @@ export default function ReportFormPage() {
               name="description"
               value={form.description}
               onChange={handleChange}
-<<<<<<< HEAD:src/pages/report/ReportFormPage.jsx
               placeholder="اكتب أي علامة مميزة (لون، خدش، مكان محدد جوه...)"
-              className={inputClass("description", "resize-none")}></textarea>
-=======
-              placeholder="اكتب أي علامة مميزة أو تفاصيل عن الحاجة..."
               className={inputClass("description", "resize-none")}
-            />
-
->>>>>>> 9f6bf6f (Update RequestForm and App):src/pages/report/RequestForm.jsx
+            ></textarea>
             <ErrorMsg name="description" text="لازم تكتب وصف الحاجة" />
           </div>
 
           {/* المكان */}
           <div className="space-y-2">
-<<<<<<< HEAD:src/pages/report/ReportFormPage.jsx
             <label className="block text-sm font-medium text-base-content">
               لقيتها فين ؟؟ 📍
-=======
-            <label className="block text-sm font-medium text-gray-700">
-              لقيتها فين؟ 📍
->>>>>>> 9f6bf6f (Update RequestForm and App):src/pages/report/RequestForm.jsx
             </label>
 
             <input
@@ -335,14 +316,9 @@ export default function ReportFormPage() {
               multiple
               accept="image/jpeg,image/png"
               onChange={handleImages}
-<<<<<<< HEAD:src/pages/report/ReportFormPage.jsx
               className={`${inputClass("images", "cursor-pointer")} ${
                 errors.images ? "" : "bg-base-100"
               }`}
-=======
-              disabled={selectedImages.length >= 10}
-              className={`${inputClass("images", "cursor-pointer")} bg-gray-50/50`}
->>>>>>> 9f6bf6f (Update RequestForm and App):src/pages/report/RequestForm.jsx
             />
 
             <p className="text-xs text-gray-500">
@@ -357,7 +333,8 @@ export default function ReportFormPage() {
                 {selectedImages.map((img, index) => (
                   <div
                     key={img.url}
-                    className="relative group rounded-xl overflow-hidden border border-gray-200 aspect-square">
+                    className="relative group rounded-xl overflow-hidden border border-gray-200 aspect-square"
+                  >
                     <img
                       src={img.url}
                       alt={`صورة ${index + 1}`}
@@ -369,7 +346,8 @@ export default function ReportFormPage() {
                       onClick={() => removeImage(index)}
                       disabled={loading}
                       className="absolute top-2 left-2 w-7 h-7 flex items-center justify-center bg-red-500 text-white rounded-full text-sm shadow hover:bg-red-600"
-                      aria-label="حذف الصورة">
+                      aria-label="حذف الصورة"
+                    >
                       ✕
                     </button>
                   </div>
@@ -382,27 +360,16 @@ export default function ReportFormPage() {
           <div className="flex items-center gap-4 pt-4 border-t">
             <button
               type="submit"
-<<<<<<< HEAD:src/pages/report/ReportFormPage.jsx
-              className="px-6 py-3 bg-gray-900 text-white rounded-xl text-sm font-medium hover:bg-gray-800 transition-colors shadow-sm">
-              تأكيد ونشر البلاغ
-=======
-              disabled={loading}
-              className="px-6 py-3 bg-gray-900 text-white rounded-xl text-sm font-medium hover:bg-gray-800 transition-colors shadow-sm disabled:opacity-50"
+              className="px-6 py-3 bg-gray-900 text-white rounded-xl text-sm font-medium hover:bg-gray-800 transition-colors shadow-sm"
             >
-              {loading ? "جاري نشر البلاغ..." : "تأكيد ونشر البلاغ"}
->>>>>>> 9f6bf6f (Update RequestForm and App):src/pages/report/RequestForm.jsx
+              تأكيد ونشر البلاغ
             </button>
 
             <button
               type="button"
               onClick={handleCancel}
-<<<<<<< HEAD:src/pages/report/ReportFormPage.jsx
-              className="px-6 py-3 bg-gray-100 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors">
-=======
-              disabled={loading}
-              className="px-6 py-3 bg-gray-100 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors disabled:opacity-50"
+              className="px-6 py-3 bg-gray-100 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors"
             >
->>>>>>> 9f6bf6f (Update RequestForm and App):src/pages/report/RequestForm.jsx
               إلغاء
             </button>
           </div>
