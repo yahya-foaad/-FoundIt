@@ -157,22 +157,40 @@ const AdminReportsPage = () => {
   }, []);
   */
 
-  const updateReportStatus = async (reportId, status) => {
+ 
+const updateReportStatus = async (reportId, status) => {
   try {
     setProcessing(true);
     setActionError("");
 
-    await updateStatus(reportId, status);
+    const updatedData = await updateStatus(reportId, status);
 
     setSelectedReport((previous) =>
-      previous ? { ...previous, status } : null
+      previous
+        ? {
+            ...previous,
+            status: updatedData.status,
+            item: updatedData.item
+              ? { ...previous.item, ...updatedData.item }
+              : previous.item,
+            reportedUser: updatedData.reportedUser
+              ? {
+                  ...previous.reportedUser,
+                  ...updatedData.reportedUser,
+                }
+              : previous.reportedUser,
+          }
+        : null
     );
   } catch (err) {
-    setActionError(err.message || "حدث خطأ أثناء تحديث البلاغ");
+    setActionError(
+      err.message || "حدث خطأ أثناء تحديث البلاغ"
+    );
   } finally {
     setProcessing(false);
   }
 };
+
 
   const closeModal = () => {
     setSelectedReport(null);

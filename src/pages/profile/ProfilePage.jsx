@@ -4,54 +4,48 @@ import { Avatar } from "@heroui/react";
 import MyRequestsPage from "./MyRequestsPage.jsx";
 import SettingsPage from "./SettingsPage";
 import EditRequestPage from "./EditRequestPage.jsx";
-// import { useAuth } from "../auth/AuthContext";
-// import { useEffect, useState } from "react";
+import { useAuth } from "../auth/AuthContext";
+import { useEffect, useState } from "react";
 
 const ProfilePage = () => {
-  // const { user, login } = useAuth();
-  // const [profile, setProfile] = useState(user);
+  const { user, token, login } = useAuth();
+const [profile, setProfile] = useState(user);
 
-  /*
-  // BACKEND VERSION: فك التعليق عند توصيل الباك إند
+useEffect(() => {
+  if (!token) return;
 
-  const API_URL = `${
-    import.meta.env.VITE_API_URL || "http://localhost:5000"
-  }/api/v1/profile`;
+  const fetchProfile = async () => {
+    try {
+      const BASE_URL = (
+        import.meta.env.VITE_API_URL || "http://localhost:5000"
+      ).replace(/\/$/, "");
 
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/v1/profile`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-        const res = await fetch(API_URL, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+      const result = await res.json();
 
-        const result = await res.json();
-
-        if (!res.ok) {
-          throw new Error(result.message || "Failed to fetch profile");
-        }
-
-        const fetchedUser = result.data.user;
-
-        setProfile(fetchedUser);
-
-        login({
-          ...user,
-          ...fetchedUser,
-        });
-      } catch (err) {
-        console.error("Profile fetch error:", err);
+      if (!res.ok) {
+        throw new Error(result.message || "Failed to fetch profile");
       }
-    };
 
-    fetchProfile();
-  }, []);
-  */
+      const fetchedUser = result.data.user;
+
+      setProfile(fetchedUser);
+      login({
+        ...fetchedUser,
+        token,
+      });
+    } catch (err) {
+      console.error("Profile fetch error:", err);
+    }
+  };
+
+  fetchProfile();
+}, [token]);
 
   return (
     <>
@@ -61,25 +55,26 @@ const ProfilePage = () => {
         className="max-w-md mx-auto px-4 py-6 flex flex-col items-center text-center"
       >
         <Avatar className="size-28 shadow-lg ring-4 ring-background">
-          <Avatar.Fallback className="bg-gradient-to-br from-sky-400 to-indigo-600 text-4xl font-bold text-white">
-            س.أ
-          </Avatar.Fallback>
+  {profile?.image && (
+    <Avatar.Image
+      src={profile.image}
+      alt={profile?.name || "Profile"}
+    />
+  )}
 
-          {/* Backend avatar:
-          <Avatar.Image src={profile?.image} alt={profile?.name || "Profile"} />
-          */}
-        </Avatar>
+  <Avatar.Fallback className="bg-gradient-to-br from-sky-400 to-indigo-600 text-4xl font-bold text-white">
+    {profile?.name?.charAt(0) || "؟"}
+  </Avatar.Fallback>
+</Avatar>
 
-        <h2 className="mt-4 text-3xl font-extrabold">سارة أحمد</h2>
-        {/* <h2 className="mt-4 text-3xl font-extrabold">{profile?.name}</h2> */}
+       <h2 className="mt-4 text-3xl font-extrabold">
+  {profile?.name || "المستخدم"}
+</h2>
 
         <span className="mt-2 rounded-full bg-sky-500/15 px-4 py-1 text-sm font-medium text-sky-600">
-          🎓 كلية الهندسة
-        </span>
-        {/* <span className="mt-2 rounded-full bg-sky-500/15 px-4 py-1 text-sm font-medium text-sky-600">
-          🎓 {profile?.faculty}
-        </span> */}
-
+  🎓 {profile?.faculty || "غير محدد"}
+</span>
+        
         <div className="mt-3 flex items-center gap-2 text-sm opacity-70">
           <svg
             className="h-4 w-4"
@@ -95,8 +90,7 @@ const ProfilePage = () => {
             />
           </svg>
 
-          <span dir="ltr">sara.ahmed@campus.edu</span>
-          {/* <span dir="ltr">{profile?.email}</span> */}
+          <span dir="ltr">{profile?.email || ""}</span>
         </div>
       </div>
 

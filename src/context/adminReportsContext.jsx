@@ -6,32 +6,52 @@ import {
   useState,
 } from "react";
 
-import initialReports from "../data/adminReports.js";
+import { useAuth } from "../pages/auth/AuthContext";
 
 const AdminReportsContext = createContext(null);
 
-const AdminReportsProvider = ({ children }) => {
-  const [reports, setReports] = useState(initialReports);
+const BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
 
+const API_URL = `${BASE_URL}/api/v1/admin/reports`;
+
+const AdminReportsProvider = ({ children }) => {
+  const { token } = useAuth();
+
+  const [reports, setReports] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // const API_URL = "/api/v1/admin/reports";
-
   // Get all reports
   const getAllReports = async () => {
+    if (!token) {
+      throw new Error("Please login again.");
+    }
+
     try {
       setIsLoading(true);
       setError(null);
 
-      // Backend implementation:
-      // const response = await fetch(API_URL);
-      // if (!response.ok) throw new Error("Failed to fetch reports");
-      // const data = await response.json();
-      // setReports(data.reports);
-      // return data.reports;
+      const response = await fetch(API_URL, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-      return reports;
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Failed to fetch reports"
+        );
+      }
+
+      const fetchedReports = result.data?.reports || [];
+
+      setReports(fetchedReports);
+
+      return fetchedReports;
     } catch (err) {
       setError(err.message);
       throw err;
@@ -42,50 +62,74 @@ const AdminReportsProvider = ({ children }) => {
 
   // Update report status
   const updateReportStatus = async (id, status) => {
-    const validStatuses = ["pending", "reviewed", "rejected"];
+    if (!token) {
+      throw new Error("Please login again.");
+    }
 
-    if (!validStatuses.includes(status)) {
+    if (!["reviewed", "rejected"].includes(status)) {
       throw new Error("Invalid report status");
     }
 
     try {
       setError(null);
 
-      // Backend implementation:
-      // const response = await fetch(`${API_URL}/${id}/status`, {
-      //   method: "PATCH",
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //   },
-      //   body: JSON.stringify({ status }),
-      // });
-      //
-      // if (!response.ok) {
-      //   throw new Error("Failed to update report status");
-      // }
-      //
-      // const data = await response.json();
+      const response = await fetch(`${API_URL}/${id}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Failed to update report status"
+        );
+      }
+
+      const updatedData = result.data;
 
       setReports((prevReports) =>
         prevReports.map((report) =>
-          report.id === id
-            ? { ...report, status }
+          String(report.id || report._id) === String(id)
+            ? {
+                ...report,
+                status: updatedData.status,
+                item: updatedData.item
+                  ? { ...report.item, ...updatedData.item }
+                  : report.item,
+                reportedUser: updatedData.reportedUser
+                  ? {
+                      ...report.reportedUser,
+                      ...updatedData.reportedUser,
+                    }
+                  : report.reportedUser,
+              }
             : report
         )
       );
 
-      return { id, status };
+      return updatedData;
     } catch (err) {
       setError(err.message);
       throw err;
     }
   };
 
-  // Get a single report
+  // Get a single report from the loaded reports
   const getSingleReport = (id) => {
-    return reports.find((report) => report.id === id) ?? null;
+    return (
+      reports.find(
+        (report) =>
+          String(report.id || report._id) === String(id)
+      ) || null
+    );
   };
 
+  // Statistics
   const stats = useMemo(
     () => ({
       totalReports: reports.length,
@@ -102,7 +146,6 @@ const AdminReportsProvider = ({ children }) => {
         (report) => report.status === "rejected"
       ).length,
 
-      // All reports that are no longer pending
       completedReports: reports.filter(
         (report) => report.status !== "pending"
       ).length,
