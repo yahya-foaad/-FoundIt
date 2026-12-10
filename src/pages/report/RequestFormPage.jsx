@@ -14,7 +14,7 @@ const initialForm = {
 };
 
 export default function ReportFormPage() {
-  const { user } = useAuth();
+  const { token} = useAuth();
 
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
@@ -117,12 +117,7 @@ export default function ReportFormPage() {
 
     if (!validate()) return;
 
-    const userId = user?.id || user?._id;
-
-    if (!userId) {
-      setServerError("بيانات المستخدم غير مكتملة، سجل الدخول مرة أخرى.");
-      return;
-    }
+    
 
     const formData = new FormData();
 
@@ -134,7 +129,7 @@ export default function ReportFormPage() {
       "date",
       new Date(`${form.date}T${form.time}`).toISOString(),
     );
-    formData.append("userId", userId);
+    
 
     // الصور باسم image حسب Multer في الـ Backend
     selectedImages.forEach((img) => {
@@ -144,11 +139,17 @@ export default function ReportFormPage() {
     setLoading(true);
 
     try {
-      const response = await fetch(API_URL, {
-        method: "POST",
-        body: formData,
-      });
+      if (!token) {
+  throw new Error("انتهت جلسة تسجيل الدخول، سجل الدخول مرة أخرى.");
+}
 
+const response = await fetch(API_URL, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+  body: formData,
+});
       const result = await response.json();
 
       if (!response.ok) {

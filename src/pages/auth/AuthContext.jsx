@@ -1,9 +1,9 @@
+
 import { createContext, useContext, useState } from "react";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  // 1. نقرأ بيانات المستخدم من localStorage أول ما التطبيق يفتح
   const [user, setUser] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("user")) || null;
@@ -12,18 +12,37 @@ export const AuthProvider = ({ children }) => {
     }
   });
 
+  const [token, setToken] = useState(() => {
+    try {
+      const savedUser = JSON.parse(localStorage.getItem("user"));
+      return savedUser?.token || localStorage.getItem("token") || null;
+    } catch {
+      return localStorage.getItem("token") || null;
+    }
+  });
+
   const login = (userData) => {
     setUser(userData);
+    setToken(userData?.token || null);
+
     localStorage.setItem("user", JSON.stringify(userData));
+
+    if (userData?.token) {
+      localStorage.setItem("token", userData.token);
+    } else {
+      localStorage.removeItem("token");
+    }
   };
 
   const logout = () => {
     setUser(null);
+    setToken(null);
     localStorage.removeItem("user");
+    localStorage.removeItem("token");
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, token, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
