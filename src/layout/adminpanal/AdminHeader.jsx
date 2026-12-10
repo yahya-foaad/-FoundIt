@@ -1,10 +1,13 @@
+import { useAuth } from "../../pages/auth/AuthContext"; // adjust path if needed
+import { useNavigate } from "react-router-dom";
+
 export default function AdminHeader() {
   const { logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
     logout();
-    window.location.replace("/login");
+    navigate("/login", { replace: true });
   };
 
   return (
