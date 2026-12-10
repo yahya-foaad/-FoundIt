@@ -1,11 +1,15 @@
+import { Navigate } from "react-router-dom";
 import { useAuth } from "../../pages/auth/AuthContext";
-import Page404 from "./../user/Page404";
 
 const ProtectedAdmin = ({ children }) => {
   const { user } = useAuth();
 
-  if (!user || user.role !== "admin") {
-    return <Page404 />;
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (user.role !== "admin") {
+    return <Navigate to="/" replace />;
   }
 
   return children;

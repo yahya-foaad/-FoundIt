@@ -12,9 +12,9 @@ export default function App() {
           <Route
             path="/admin/*"
             element={
-              // <ProtectedAdmin>
+              <ProtectedAdmin>
                 <AdminSite />
-              // </ProtectedAdmin>
+              </ProtectedAdmin>
             }
           />
           <Route path="/*" element={<PublicSite />} />
