@@ -195,26 +195,23 @@ export default function ReportFormPage() {
     errors[name] ? <p className="text-error text-xs mt-1">{text}</p> : null;
 
   return (
-    <div
-      className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8"
-      dir="rtl"
-    >
-      <div className="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8" dir="rtl">
+      <div className="theme-card max-w-2xl mx-auto p-8 rounded-2xl shadow-sm border border-base-content/10">
         {/* Header */}
-        <div className="flex items-center gap-3 mb-8 border-b pb-4">
+        <div className="flex items-center gap-3 mb-8 border-b border-base-content/10 pb-4">
           <span className="text-3xl">🔍</span>
           <h1 className="text-2xl font-bold text-base-content">بلاغ جديد</h1>
         </div>
 
         {/* Server Messages */}
         {serverError && (
-          <div className="mb-5 p-3 rounded-xl bg-red-50 text-red-600 text-sm">
+          <div className="mb-5 p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 text-sm">
             {serverError}
           </div>
         )}
 
         {success && (
-          <div className="mb-5 p-3 rounded-xl bg-green-50 text-green-700 text-sm">
+          <div className="mb-5 p-3 rounded-xl border border-green-500/30 bg-green-500/10 text-green-500 text-sm">
             {success}
           </div>
         )}
@@ -258,7 +255,7 @@ export default function ReportFormPage() {
 
           {/* المكان */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content">
               لقيتها فين؟ 📍
             </label>
 
@@ -287,7 +284,7 @@ export default function ReportFormPage() {
                   name="date"
                   value={form.date}
                   onChange={handleChange}
-                  className={inputClass("date", "text-gray-500")}
+                  className={inputClass("date", "text-base-content/70")}
                 />
 
                 <ErrorMsg name="date" text="لازم تختار التاريخ" />
@@ -299,7 +296,7 @@ export default function ReportFormPage() {
                   name="time"
                   value={form.time}
                   onChange={handleChange}
-                  className={inputClass("time", "text-gray-500")}
+                  className={inputClass("time", "text-base-content/70")}
                 />
 
                 <ErrorMsg name="time" text="لازم تختار الوقت" />
@@ -319,10 +316,10 @@ export default function ReportFormPage() {
               accept="image/jpeg,image/png"
               onChange={handleImages}
               disabled={selectedImages.length >= 10}
-              className={`${inputClass("images", "cursor-pointer")} bg-gray-50/50`}
+              className={inputClass("images", "cursor-pointer")}
             />
 
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-theme-muted">
               يمكنك رفع 10 صور كحد أقصى، بصيغة JPG أو PNG. (
               {selectedImages.length}/10)
             </p>
@@ -334,7 +331,7 @@ export default function ReportFormPage() {
                 {selectedImages.map((img, index) => (
                   <div
                     key={img.url}
-                    className="relative group rounded-xl overflow-hidden border border-gray-200 aspect-square">
+                    className="relative group rounded-xl overflow-hidden border border-base-content/15 aspect-square">
                     <img
                       src={img.url}
                       alt={`صورة ${index + 1}`}
@@ -356,12 +353,11 @@ export default function ReportFormPage() {
           </div>
 
           {/* Buttons */}
-          <div className="flex items-center gap-4 pt-4 border-t">
+          <div className="flex items-center gap-4 pt-4 border-t border-base-content/10">
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-3 bg-gray-900 text-white rounded-xl text-sm font-medium hover:bg-gray-800 transition-colors shadow-sm disabled:opacity-50"
-            >
+              className="px-6 py-3 bg-primary text-primary-content rounded-xl text-sm font-medium hover:opacity-90 transition-opacity shadow-sm disabled:opacity-50">
               {loading ? "جاري نشر البلاغ..." : "تأكيد ونشر البلاغ"}
             </button>
 
@@ -369,8 +365,7 @@ export default function ReportFormPage() {
               type="button"
               onClick={handleCancel}
               disabled={loading}
-              className="px-6 py-3 bg-gray-100 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors disabled:opacity-50"
-            >
+              className="px-6 py-3 bg-base-content/10 text-base-content rounded-xl text-sm font-medium hover:bg-base-content/20 transition-colors disabled:opacity-50">
               إلغاء
             </button>
           </div>
