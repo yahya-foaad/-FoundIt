@@ -244,7 +244,7 @@ export default function ReportFormPage() {
           {/* الوصف */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-base-content">
-              تفاصيل ووصف الحاجة 📝
+              المكان؟
             </label>
 
             <textarea
@@ -252,7 +252,7 @@ export default function ReportFormPage() {
               name="description"
               value={form.description}
               onChange={handleChange}
-              placeholder="اكتب أي علامة مميزة أو تفاصيل عن الحاجة..."
+              placeholder="اكتب المكان؟..."
               className={inputClass("description", "resize-none")}
             />
 
@@ -262,7 +262,7 @@ export default function ReportFormPage() {
           {/* المكان */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-base-content">
-              لقيتها فين؟ 📍
+              لقيتها فين بالظبط؟ 📍
             </label>
 
             <input
@@ -270,7 +270,7 @@ export default function ReportFormPage() {
               name="location"
               value={form.location}
               onChange={handleChange}
-              placeholder="اكتب اسم المكان أو المنطقة"
+              placeholder="اكتب اسم المكان أو المنطقة بالتفصيل..."
               className={inputClass("location")}
             />
 
