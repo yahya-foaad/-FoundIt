@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -25,6 +24,7 @@ const UserRequestsProvider = ({ children }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  // Fetch all approved requests and the logged-in user's requests
   useEffect(() => {
     if (!token) {
       setRequests([]);
@@ -76,6 +76,7 @@ const UserRequestsProvider = ({ children }) => {
     fetchRequests();
   }, [token]);
 
+  // Get a single request from all requests
   const getSingleRequestDetail = (requestId) => {
     return requests.find(
       (request) =>
@@ -83,6 +84,7 @@ const UserRequestsProvider = ({ children }) => {
     );
   };
 
+  // Get a single request belonging to the logged-in user
   const getSingleMyRequestDetail = (requestId) => {
     return myRequests.find(
       (request) =>
@@ -90,15 +92,63 @@ const UserRequestsProvider = ({ children }) => {
     );
   };
 
+  // Delete a request
+  const deleteMyRequest = async (requestId) => {
+    if (!token) {
+      throw new Error("لازم تسجل دخول الأول.");
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/${requestId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Failed to delete request"
+        );
+      }
+
+      // Remove the deleted request from both lists
+      setMyRequests((prev) =>
+        prev.filter(
+          (request) =>
+            String(request._id || request.id) !== String(requestId)
+        )
+      );
+
+      setRequests((prev) =>
+        prev.filter(
+          (request) =>
+            String(request._id || request.id) !== String(requestId)
+        )
+      );
+
+      return result;
+    } catch (e) {
+      console.error("Delete request error:", e);
+      throw e;
+    }
+  };
+
+  // Profile statistics
   const stats = useMemo(
     () => ({
       totalRequests: myRequests.length,
+
       reviewRequests: myRequests.filter(
         (request) => request.status === "review"
       ).length,
+
       approvedRequests: myRequests.filter(
         (request) => request.status === "approved"
       ).length,
+
       rejectedRequests: myRequests.filter(
         (request) => request.status === "rejected"
       ).length,
@@ -111,10 +161,15 @@ const UserRequestsProvider = ({ children }) => {
       value={{
         requests,
         setRequests,
+
         myRequests,
         setMyRequests,
+
         getSingleRequestDetail,
         getSingleMyRequestDetail,
+
+        deleteMyRequest,
+
         stats,
         isLoading,
         error,
@@ -127,4 +182,5 @@ const UserRequestsProvider = ({ children }) => {
 
 export default UserRequestsProvider;
 
-export const useUserRequests = () => useContext(UserRequestsContext);
+export const useUserRequests = () =>
+  useContext(UserRequestsContext);

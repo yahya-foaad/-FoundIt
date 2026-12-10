@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useUserRequests } from "../../context/userRequestsContext.jsx";
@@ -16,23 +17,34 @@ const formatDate = (iso) =>
   });
 
 const MyRequestsPage = () => {
-  const { myRequests: requests = [], setMyRequests } = useUserRequests();
+  const {
+    myRequests: requests = [],
+    deleteMyRequest,
+    isLoading,
+  } = useUserRequests();
 
   const [selectedRequest, setSelectedRequest] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
-  const handleDelete = () => {
-    if (!selectedRequest) return;
+  const handleDelete = async () => {
+    if (!selectedRequest || isDeleting) return;
 
-    setMyRequests((prev) =>
-      prev.filter(
-        (request) =>
-          String(request._id || request.id) !==
-          String(selectedRequest._id || selectedRequest.id),
-      ),
-    );
+    try {
+      setIsDeleting(true);
+      setDeleteError("");
 
-    setSelectedRequest(null);
-    document.getElementById("delete_modal")?.close();
+      const requestId = selectedRequest._id || selectedRequest.id;
+
+      await deleteMyRequest(requestId);
+
+      setSelectedRequest(null);
+      document.getElementById("delete_modal")?.close();
+    } catch (error) {
+      setDeleteError(error.message || "حدث خطأ أثناء حذف الطلب");
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -50,7 +62,13 @@ const MyRequestsPage = () => {
           </thead>
 
           <tbody>
-            {requests.length === 0 ? (
+            {isLoading ? (
+              <tr>
+                <td colSpan={5} className="text-center py-6">
+                  جاري تحميل الطلبات...
+                </td>
+              </tr>
+            ) : requests.length === 0 ? (
               <tr>
                 <td colSpan={5} className="text-center py-6 opacity-60">
                   لا توجد طلبات
@@ -125,6 +143,7 @@ const MyRequestsPage = () => {
                           className="btn btn-error btn-outline btn-xs"
                           onClick={() => {
                             setSelectedRequest(request);
+                            setDeleteError("");
                             document
                               .getElementById("delete_modal")
                               ?.showModal();
@@ -147,17 +166,29 @@ const MyRequestsPage = () => {
         <div className="modal-box">
           <h3 className="font-bold text-lg">حذف الطلب</h3>
 
-          <p className="py-4">هل أنت متأكد من حذف هذا الطلب؟</p>
+          <p className="py-4">
+            هل أنت متأكد من حذف هذا الطلب؟
+          </p>
+
+          {deleteError && (
+            <div className="alert alert-error mb-3">
+              {deleteError}
+            </div>
+          )}
 
           <div className="modal-action">
             <form method="dialog" className="flex gap-2">
-              <button className="btn">إلغاء</button>
+              <button className="btn" disabled={isDeleting}>
+                إلغاء
+              </button>
+
               <button
                 type="button"
                 className="btn btn-error text-white"
                 onClick={handleDelete}
+                disabled={isDeleting}
               >
-                حذف
+                {isDeleting ? "جاري الحذف..." : "حذف"}
               </button>
             </form>
           </div>
