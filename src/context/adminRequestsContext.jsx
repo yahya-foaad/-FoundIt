@@ -1,50 +1,72 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import initialReports from "../data/adminitems.json";
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+import initialRequests from "../data/adminitems.json";
 
 const AdminRequestsContext = createContext();
 
 const AdminRequestsProvider = ({ children }) => {
-  const [reports, setReports] = useState(initialReports);
+  const [requests, setRequests] = useState(initialRequests);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-//   const getAllReports = async () => {
-// //     try {
-// //       setIsLoading(true);
-// //       setError(null);
-// //       // const res = await fetch("/api/reports");
-// //       // const data = await res.json();
-// //       // setReports(data);
-// //       console.log("get reports done");
-// //     } catch (e) {
-// //       setError(e.message);
-// //     } finally {
-// //       setIsLoading(false);
-// //     }
-// //   };
+  // Get all requests from backend (enable when API is ready)
+  // const getAllRequests = async () => {
+  //   try {
+  //     setIsLoading(true);
+  //     setError(null);
+  //
+  //     // const res = await fetch("/api/v1/admin/fake-items");
+  //     // const data = await res.json();
+  //     // setRequests(data.data);
+  //
+  //     console.log("get requests done");
+  //   } catch (e) {
+  //     setError(e.message);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
-//   useEffect(() => {
-//     getAllReports();
-//   }, []);
+  // useEffect(() => {
+  //   getAllRequests();
+  // }, []);
 
+  // Get a single request
+  const getSingleRequestDetail = (requestId) => {
+    return requests.find(
+      (request) =>
+        String(request._id || request.id) === String(requestId)
+    );
+  };
+
+  // Calculate statistics
   const stats = useMemo(
     () => ({
-      totalReports: reports.length,
-      openReports: reports.filter((report) => report.status === "pending")
-        .length,
+      totalRequests: requests.length,
+      pendingRequests: requests.filter(
+        (request) => request.status === "review"
+      ).length,
     }),
-    [reports]
+    [requests]
   );
 
   return (
     <AdminRequestsContext.Provider
       value={{
-        reports,
-        setReports,
+        requests,
+        setRequests,
+        getSingleRequestDetail,
         stats,
         isLoading,
         error,
-        // getAllReports,
+        // getAllRequests,
       }}
     >
       {children}

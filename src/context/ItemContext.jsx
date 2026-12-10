@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from "react";
-import initialItems from "../data/useritems.json";
+import initialItems from "../data/adminitems.json";
 
 const ItemContext = createContext();
 

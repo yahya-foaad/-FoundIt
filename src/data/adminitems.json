@@ -1,42 +1,154 @@
 [
   {
-    "id": 1,
+    "_id": "6b1000000000000000000001",
     "name": "محفظة جلدية بنية",
-    "finder": "سارة أحمد",
+    "image": [
+      {
+        "imgUrl": "https://images.unsplash.com/photo-1627123424574-724758594e93?w=800",
+        "img_id": "demo/wallet-1"
+      },
+      {
+        "imgUrl": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800",
+        "img_id": "demo/wallet-2"
+      },
+      {
+        "imgUrl": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800",
+        "img_id": "demo/wallet-3"
+      },
+      {
+        "imgUrl": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800",
+        "img_id": "demo/wallet-4"
+      }
+    ],
+    "location": "الطابق الثاني",
     "place": "المكتبة المركزية",
-    "spot": "الطابق الثاني",
-    "date": "12 أكتوبر 2026",
-    "status": "pending",
-    "img": "https://img.daisyui.com/images/profile/demo/2@94.webp"
+    "date": "2026-10-29T00:00:00.000Z",
+    "status": "review",
+    "user": {
+      "_id": "6b2000000000000000000001",
+      "name": "سارة أحمد"
+    },
+    "createdAt": "2026-10-29T00:00:00.000Z",
+    "updatedAt": "2026-10-29T00:00:00.000Z"
   },
   {
-    "id": 2,
-    "name": "هاتف آيفون 14 أزرق",
-    "finder": "محمد علي",
-    "place": "كافتيريا كلية الهندسة",
-    "spot": "طاولة رقم 4",
-    "date": "10 أكتوبر 2026",
+    "_id": "6b1000000000000000000002",
+    "name": "هاتف Samsung أسود",
+    "image": [
+      {
+        "imgUrl": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800",
+        "img_id": "demo/phone"
+      }
+    ],
+    "location": "الدور الأرضي",
+    "place": "مبنى كلية العلوم",
+    "date": "2026-10-15T00:00:00.000Z",
+    "status": "review",
+    "user": {
+      "_id": "6b2000000000000000000002",
+      "name": "أحمد محمد"
+    },
+    "createdAt": "2026-10-15T00:00:00.000Z",
+    "updatedAt": "2026-10-15T00:00:00.000Z"
+  },
+  {
+    "_id": "6b1000000000000000000003",
+    "name": "سماعة Bluetooth بيضاء",
+    "image": [
+      {
+        "imgUrl": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800",
+        "img_id": "demo/headphones"
+      }
+    ],
+    "location": "الطابق الأول",
+    "place": "مدرج 2",
+    "date": "2026-10-18T00:00:00.000Z",
     "status": "approved",
-    "img": "https://img.daisyui.com/images/profile/demo/3@94.webp"
+    "user": {
+      "_id": "6b2000000000000000000003",
+      "name": "مريم خالد"
+    },
+    "createdAt": "2026-10-18T00:00:00.000Z",
+    "updatedAt": "2026-10-18T00:00:00.000Z"
   },
   {
-    "id": 3,
-    "name": "حقيبة ظهر سوداء",
-    "finder": "نور حسن",
-    "place": "قاعة المحاضرات B2",
-    "spot": "المقعد الأخير",
-    "date": "09 أكتوبر 2026",
-    "status": "rejected",
-    "img": "https://img.daisyui.com/images/profile/demo/4@94.webp"
-  },
-  {
-    "id": 4,
+    "_id": "6b1000000000000000000004",
     "name": "ساعة يد فضية",
-    "finder": "أحمد محمود",
-    "place": "صالة الألعاب الرياضية",
-    "spot": "غرفة تغيير الملابس",
-    "date": "07 أكتوبر 2026",
-    "status": "pending",
-    "img": "https://img.daisyui.com/images/profile/demo/5@94.webp"
+    "image": [
+      {
+        "imgUrl": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800",
+        "img_id": "demo/watch"
+      }
+    ],
+    "location": "بجوار البوابة الرئيسية",
+    "place": "بوابة الجامعة",
+    "date": "2026-10-20T00:00:00.000Z",
+    "status": "review",
+    "user": {
+      "_id": "6b2000000000000000000001",
+      "name": "سارة أحمد"
+    },
+    "createdAt": "2026-10-20T00:00:00.000Z",
+    "updatedAt": "2026-10-20T00:00:00.000Z"
+  },
+  {
+    "_id": "6b1000000000000000000005",
+    "name": "حقيبة ظهر زرقاء",
+    "image": [
+      {
+        "imgUrl": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800",
+        "img_id": "demo/backpack"
+      }
+    ],
+    "location": "الطابق الثالث",
+    "place": "مبنى الحاسبات",
+    "date": "2026-10-22T00:00:00.000Z",
+    "status": "approved",
+    "user": {
+      "_id": "6b2000000000000000000004",
+      "name": "يوسف علي"
+    },
+    "createdAt": "2026-10-22T00:00:00.000Z",
+    "updatedAt": "2026-10-22T00:00:00.000Z"
+  },
+  {
+    "_id": "6b1000000000000000000006",
+    "name": "كتاب Data Structures",
+    "image": [
+      {
+        "imgUrl": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=800",
+        "img_id": "demo/book"
+      }
+    ],
+    "location": "قاعة الدراسة",
+    "place": "المكتبة المركزية",
+    "date": "2026-10-25T00:00:00.000Z",
+    "status": "approved",
+    "user": {
+      "_id": "6b2000000000000000000005",
+      "name": "عمر حسن"
+    },
+    "createdAt": "2026-10-25T00:00:00.000Z",
+    "updatedAt": "2026-10-25T00:00:00.000Z"
+  },
+  {
+    "_id": "6b1000000000000000000007",
+    "name": "نظارة طبية سوداء",
+    "image": [
+      {
+        "imgUrl": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=800",
+        "img_id": "demo/glasses"
+      }
+    ],
+    "location": "الطابق الثاني",
+    "place": "مبنى كلية العلوم",
+    "date": "2026-10-28T00:00:00.000Z",
+    "status": "approved",
+    "user": {
+      "_id": "6b2000000000000000000003",
+      "name": "مريم خالد"
+    },
+    "createdAt": "2026-10-28T00:00:00.000Z",
+    "updatedAt": "2026-10-28T00:00:00.000Z"
   }
 ]

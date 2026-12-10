@@ -19,7 +19,7 @@ const links = [
 ];
 
 const profileLinks = [
-  { to: "/profile/MyReportPage", label: "إبلاغاتي" },
+  { to: "/profile/MyRequestsPage", label: "إبلاغاتي" },
   { to: "/profile/settings", label: "الإعدادات" },
 ];
 

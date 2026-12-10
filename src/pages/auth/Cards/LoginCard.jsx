@@ -42,7 +42,7 @@ const LoginCard = () => {
         return;
       }
 
-      login({ ...result.user, token: result.token });
+      login(result.user, result.token);
       navigate("/");
     } catch (err) {
       console.error("error:", err);
