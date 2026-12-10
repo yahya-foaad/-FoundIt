@@ -4,45 +4,65 @@ import { createContext, useContext, useState } from "react";
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
+  // قراءة بيانات المستخدم والتوكن عند فتح التطبيق
+  const [auth, setAuth] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("user")) || null;
+      const storedUser = JSON.parse(localStorage.getItem("user")) || null;
+
+      // دعم التوكن القديم لو كان متخزن داخل user
+      const storedToken =
+        localStorage.getItem("token") || storedUser?.token || null;
+
+      if (storedUser?.token) {
+        delete storedUser.token;
+        localStorage.setItem("user", JSON.stringify(storedUser));
+      }
+
+      return {
+        user: storedUser,
+        token: storedToken,
+      };
     } catch {
-      return null;
+      return {
+        user: null,
+        token: localStorage.getItem("token") || null,
+      };
     }
   });
 
-  const [token, setToken] = useState(() => {
-    try {
-      const savedUser = JSON.parse(localStorage.getItem("user"));
-      return savedUser?.token || localStorage.getItem("token") || null;
-    } catch {
-      return localStorage.getItem("token") || null;
-    }
-  });
-
-  const login = (userData) => {
-    setUser(userData);
-    setToken(userData?.token || null);
+  // تسجيل الدخول أو تحديث بيانات المستخدم
+  const login = (userData, authToken = auth.token) => {
+    setAuth({
+      user: userData,
+      token: authToken,
+    });
 
     localStorage.setItem("user", JSON.stringify(userData));
 
-    if (userData?.token) {
-      localStorage.setItem("token", userData.token);
-    } else {
-      localStorage.removeItem("token");
+    if (authToken) {
+      localStorage.setItem("token", authToken);
     }
   };
 
+  // تسجيل الخروج
   const logout = () => {
-    setUser(null);
-    setToken(null);
+    setAuth({
+      user: null,
+      token: null,
+    });
+
     localStorage.removeItem("user");
     localStorage.removeItem("token");
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user: auth.user,
+        token: auth.token,
+        login,
+        logout,
+      }}>
       {children}
     </AuthContext.Provider>
   );

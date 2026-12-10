@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useUserRequests } from "../../context/userRequestsContext.jsx";
@@ -16,10 +15,10 @@ export default function EditRequestPage() {
   const navigate = useNavigate();
 
   const { myRequests, setMyRequests } = useUserRequests();
-const { token } = useAuth();
+  const { token } = useAuth();
 
   const initial = myRequests.find(
-    (request) => String(request._id || request.id) === String(id)
+    (request) => String(request._id || request.id) === String(id),
   );
 
   const [form, setForm] = useState({
@@ -55,7 +54,7 @@ const { token } = useAuth();
         url: img.imgUrl,
         img_id: img.img_id,
         existing: true,
-      })) || []
+      })) || [],
     );
 
     setDeletedImages([]);
@@ -77,8 +76,7 @@ const { token } = useAuth();
 
         <button
           className="btn mt-4"
-          onClick={() => navigate("/profile/MyRequestsPage")}
-        >
+          onClick={() => navigate("/profile/MyRequestsPage")}>
           العودة إلى طلباتي
         </button>
       </div>
@@ -137,10 +135,7 @@ const { token } = useAuth();
 
     // Track existing Cloudinary images
     if (removed.existing && removed.img_id) {
-      setDeletedImages((prev) => [
-        ...prev,
-        removed.img_id,
-      ]);
+      setDeletedImages((prev) => [...prev, removed.img_id]);
     }
 
     // Clean up new local image previews
@@ -148,13 +143,11 @@ const { token } = useAuth();
       URL.revokeObjectURL(removed.url);
 
       previewUrls.current = previewUrls.current.filter(
-        (url) => url !== removed.url
+        (url) => url !== removed.url,
       );
     }
 
-    setImages((prev) =>
-      prev.filter((_, i) => i !== index)
-    );
+    setImages((prev) => prev.filter((_, i) => i !== index));
 
     if (images.length > 1 && errors.images) {
       setErrors((prev) => ({
@@ -196,10 +189,7 @@ const { token } = useAuth();
       formData.append("date", form.date);
 
       // DELETED CLOUDINARY IMAGE IDs
-      formData.append(
-        "deletedImages",
-        JSON.stringify(deletedImages)
-      );
+      formData.append("deletedImages", JSON.stringify(deletedImages));
 
       // ONLY UPLOAD NEW IMAGES
       images.forEach((img) => {
@@ -208,24 +198,22 @@ const { token } = useAuth();
         }
       });
 
-     if (!token) {
-  throw new Error("Please login again.");
-}
+      if (!token) {
+        throw new Error("Please login again.");
+      }
 
-const response = await fetch(`${API_URL}/${id}`, {
-  method: "PUT",
-  headers: {
-    Authorization: `Bearer ${token}`,
-  },
-  body: formData,
-});
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          result.message || "Failed to update item"
-        );
+        throw new Error(result.message || "Failed to update item");
       }
 
       const updatedItem = result.data.item;
@@ -235,8 +223,8 @@ const response = await fetch(`${API_URL}/${id}`, {
         prev.map((request) =>
           String(request._id || request.id) === String(id)
             ? updatedItem
-            : request
-        )
+            : request,
+        ),
       );
 
       alert("تم حفظ التعديلات بنجاح!");
@@ -245,9 +233,7 @@ const response = await fetch(`${API_URL}/${id}`, {
     } catch (error) {
       console.error("Update item error:", error);
 
-      alert(
-        error.message || "حدث خطأ أثناء تعديل الطلب"
-      );
+      alert(error.message || "حدث خطأ أثناء تعديل الطلب");
     } finally {
       setLoading(false);
     }
@@ -266,29 +252,26 @@ const response = await fetch(`${API_URL}/${id}`, {
       setLoading(true);
 
       if (!token) {
-  throw new Error("Please login again.");
-}
+        throw new Error("Please login again.");
+      }
 
-const response = await fetch(`${API_URL}/${id}`, {
-  method: "DELETE",
-  headers: {
-    Authorization: `Bearer ${token}`,
-  },
-});
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          result.message || "Failed to delete item"
-        );
+        throw new Error(result.message || "Failed to delete item");
       }
 
       setMyRequests((prev) =>
         prev.filter(
-          (request) =>
-            String(request._id || request.id) !== String(id)
-        )
+          (request) => String(request._id || request.id) !== String(id),
+        ),
       );
 
       alert("تم حذف الطلب بنجاح!");
@@ -297,9 +280,7 @@ const response = await fetch(`${API_URL}/${id}`, {
     } catch (error) {
       console.error("Delete item error:", error);
 
-      alert(
-        error.message || "حدث خطأ أثناء حذف الطلب"
-      );
+      alert(error.message || "حدث خطأ أثناء حذف الطلب");
     } finally {
       setLoading(false);
     }
@@ -313,29 +294,18 @@ const response = await fetch(`${API_URL}/${id}`, {
     }`;
 
   return (
-    <div
-      className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8"
-      dir="rtl"
-    >
-      <div className="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-
-        <div className="flex items-center gap-3 mb-8 border-b pb-4">
+    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8" dir="rtl">
+      <div className="theme-card max-w-2xl mx-auto p-8 rounded-2xl shadow-sm border border-base-content/10">
+        <div className="flex items-center gap-3 mb-8 border-b border-base-content/10 pb-4">
           <span className="text-3xl">✏️</span>
 
-          <h1 className="text-2xl font-bold text-gray-800">
-            تعديل الطلب
-          </h1>
+          <h1 className="text-2xl font-bold text-base-content">تعديل الطلب</h1>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-6"
-          noValidate
-        >
-
+        <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           {/* ITEM NAME */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content">
               اسم الحاجة
             </label>
 
@@ -348,15 +318,12 @@ const response = await fetch(`${API_URL}/${id}`, {
               className={inputClass("name")}
             />
 
-            <ErrorMsg
-              show={errors.name}
-              text="لازم تكتب اسم الحاجة"
-            />
+            <ErrorMsg show={errors.name} text="لازم تكتب اسم الحاجة" />
           </div>
 
           {/* LOCATION */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content">
               المكان 📍
             </label>
 
@@ -369,15 +336,12 @@ const response = await fetch(`${API_URL}/${id}`, {
               className={inputClass("location")}
             />
 
-            <ErrorMsg
-              show={errors.location}
-              text="لازم تكتب المكان"
-            />
+            <ErrorMsg show={errors.location} text="لازم تكتب المكان" />
           </div>
 
           {/* SPECIFIC PLACE */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content">
               مكان العثور بالتحديد
             </label>
 
@@ -393,7 +357,7 @@ const response = await fetch(`${API_URL}/${id}`, {
 
           {/* DATE */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content">
               تاريخ العثور 📅
             </label>
 
@@ -402,18 +366,15 @@ const response = await fetch(`${API_URL}/${id}`, {
               name="date"
               value={form.date}
               onChange={handleChange}
-              className={inputClass("date", "text-gray-500")}
+              className={inputClass("date", "text-base-content/70")}
             />
 
-            <ErrorMsg
-              show={errors.date}
-              text="لازم تختار التاريخ"
-            />
+            <ErrorMsg show={errors.date} text="لازم تختار التاريخ" />
           </div>
 
           {/* IMAGES */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content">
               صور للحاجة 📷 (يمكنك إضافة أكثر من صورة)
             </label>
 
@@ -422,9 +383,7 @@ const response = await fetch(`${API_URL}/${id}`, {
               multiple
               accept="image/*"
               onChange={handleImages}
-              className={`${inputClass("images", "cursor-pointer")} ${
-                errors.images ? "" : "bg-gray-50/50"
-              }`}
+              className={inputClass("images", "cursor-pointer")}
             />
 
             <ErrorMsg
@@ -437,8 +396,7 @@ const response = await fetch(`${API_URL}/${id}`, {
                 {images.map((img, index) => (
                   <div
                     key={img.url}
-                    className="relative group rounded-xl overflow-hidden border border-gray-200 aspect-square"
-                  >
+                    className="relative group rounded-xl overflow-hidden border border-base-content/15 aspect-square">
                     <img
                       src={img.url}
                       alt={`صورة ${index + 1}`}
@@ -449,8 +407,7 @@ const response = await fetch(`${API_URL}/${id}`, {
                       type="button"
                       onClick={() => removeImage(index)}
                       className="absolute top-2 left-2 w-7 h-7 flex items-center justify-center bg-red-500 text-white rounded-full text-sm shadow hover:bg-red-600"
-                      aria-label="حذف الصورة"
-                    >
+                      aria-label="حذف الصورة">
                       ✕
                     </button>
                   </div>
@@ -460,14 +417,12 @@ const response = await fetch(`${API_URL}/${id}`, {
           </div>
 
           {/* ACTION BUTTONS */}
-          <div className="flex items-center justify-between gap-4 pt-4 border-t">
-
+          <div className="flex items-center justify-between gap-4 pt-4 border-t border-base-content/10">
             <div className="flex items-center gap-4">
               <button
                 type="submit"
                 disabled={loading}
-                className="px-6 py-3 bg-gray-900 text-white rounded-xl text-sm font-medium hover:bg-gray-800 transition-colors shadow-sm disabled:opacity-50"
-              >
+                className="px-6 py-3 bg-primary text-primary-content rounded-xl text-sm font-medium hover:opacity-90 transition-opacity shadow-sm disabled:opacity-50">
                 {loading ? "جاري الحفظ..." : "حفظ التعديلات"}
               </button>
 
@@ -475,8 +430,7 @@ const response = await fetch(`${API_URL}/${id}`, {
                 type="button"
                 onClick={handleCancel}
                 disabled={loading}
-                className="px-6 py-3 bg-gray-100 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors"
-              >
+                className="px-6 py-3 bg-base-content/10 text-base-content rounded-xl text-sm font-medium hover:bg-base-content/20 transition-colors">
                 إلغاء
               </button>
             </div>
@@ -485,11 +439,9 @@ const response = await fetch(`${API_URL}/${id}`, {
               type="button"
               onClick={handleDelete}
               disabled={loading}
-              className="px-6 py-3 bg-red-50 text-red-600 border border-red-200 rounded-xl text-sm font-medium hover:bg-red-100 transition-colors"
-            >
+              className="px-6 py-3 bg-red-500/10 text-red-500 border border-red-500/30 rounded-xl text-sm font-medium hover:bg-red-500/20 transition-colors">
               حذف الطلب
             </button>
-
           </div>
         </form>
       </div>

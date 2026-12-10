@@ -14,7 +14,6 @@ import Page404 from "./Page404";
 import Footer from "./Footer";
 
 // import NotFoundPage from "../../pages/static/NotFoundPage";
-// import RequestForm from "../../pages/report/RequestForm.jsx";
 
 export default function PublicSite() {
   return (
@@ -45,8 +44,6 @@ export default function PublicSite() {
                 <Route index element={<RequestFormPage />} />
                 <Route path="edit/:id" element={<EditRequestPage />} />
               </Route>
-
-              
 
               <Route path="/profile/*" element={<ProfilePage />} />
             </Route>

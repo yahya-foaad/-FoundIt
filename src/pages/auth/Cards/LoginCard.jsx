@@ -42,7 +42,7 @@ const LoginCard = () => {
         return;
       }
 
-      login({ ...result.user, token: result.token });
+      login(result.user, result.token);
       navigate("/");
     } catch (err) {
       console.error("error:", err);
@@ -56,7 +56,8 @@ const LoginCard = () => {
       <Form
         onSubmit={handleSubmit}
         dir="rtl"
-        className="flex w-full max-w-xl flex-col gap-4 rounded-2xl bg-base-100 text-base-content p-5 sm:p-8 shadow-2xl border border-base-300">
+        className="flex w-full max-w-xl flex-col gap-4 rounded-2xl bg-base-100 text-base-content p-5 sm:p-8 shadow-2xl border border-base-300"
+      >
         <div className="flex flex-col gap-2 text-center text-primary font-bold">
           <p className="text-2xl">تسجيل الدخول</p>
           <p className="text-lg">اهلا بك! يرجي تسجيل بياناتك..</p>
@@ -72,7 +73,8 @@ const LoginCard = () => {
             /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(value)
               ? null
               : "البريد الإلكتروني الذي أدخلته غير صحيح"
-          }>
+          }
+        >
           <div className="relative w-full">
             <BiLogoGmail className={iconCls} />
             <Input
@@ -92,7 +94,8 @@ const LoginCard = () => {
           className="flex flex-col gap-2"
           validate={(value) =>
             value.length < 8 ? "كلمة السر يجب أن تكون 8 أحرف على الأقل" : null
-          }>
+          }
+        >
           <div className="relative w-full">
             <MdOutlineLock className={iconCls} />
             <Input placeholder="كلمة المرور" className={`${inputCls} pl-10`} />
@@ -108,7 +111,8 @@ const LoginCard = () => {
           <Button
             type="submit"
             isDisabled={loading}
-            className="flex items-center gap-2 px-6 py-2 text-base w-full rounded-xl bg-primary text-primary-content hover:opacity-90 transition-opacity">
+            className="flex items-center gap-2 px-6 py-2 text-base w-full rounded-xl bg-primary text-primary-content hover:opacity-90 transition-opacity"
+          >
             {loading ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
           </Button>
         </div>
@@ -117,7 +121,8 @@ const LoginCard = () => {
           <Button
             type="button"
             className="flex items-center gap-2 px-6 py-2 text-base w-full text-primary bg-transparent hover:bg-base-200 transition-colors"
-            onPress={() => navigate("/Signup")}>
+            onPress={() => navigate("/Signup")}
+          >
             ليس لديك حساب؟ انشاء حساب
           </Button>
         </div>
