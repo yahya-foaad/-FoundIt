@@ -2,10 +2,9 @@
 import { useRef, useState } from "react";
 import { useAdminUsersOperator } from "../../context/adminUsersOperatorContext";
 import StatsCards from "../../layout/adminpanal/StatsCards.jsx";
-
+import { useAuth } from "../auth/AuthContext";
 const STATS_CARD = ["totalUsers"];
 
-const CURRENT_USER_ID = "6b11390e79046d03b1059d7f";
 
 const formatDate = (value) => {
   if (!value) return "";
@@ -53,8 +52,9 @@ const AdminUsersPage = () => {
   const detailsRef = useRef(null);
   const [search, setSearch] = useState("");
 
-  const currentUserId = CURRENT_USER_ID;
+const { user } = useAuth();
 
+const currentUserId = String(user?.id || user?._id || "");
   // Get the selected user from the context.
   // This ensures the modal always displays the latest user data.
   const selectedUser = selectedUserId

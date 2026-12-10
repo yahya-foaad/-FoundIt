@@ -2,11 +2,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useUserRequests } from "../../context/userRequestsContext.jsx";
-
+import { useAuth } from "../auth/AuthContext";
 
 // TEMPORARY POSTMAN USER ID
-const USER_ID = "REPLACE_WITH_REAL_USER_ID";
-
+const API_URL = `${
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+}/api/v1/fake-items`;
 const ErrorMsg = ({ show, text }) =>
   show ? <p className="text-red-500 text-xs mt-1">{text}</p> : null;
 
@@ -15,6 +16,7 @@ export default function EditRequestPage() {
   const navigate = useNavigate();
 
   const { myRequests, setMyRequests } = useUserRequests();
+const { token } = useAuth();
 
   const initial = myRequests.find(
     (request) => String(request._id || request.id) === String(id)
@@ -206,13 +208,17 @@ export default function EditRequestPage() {
         }
       });
 
-      const response = await fetch(
-        `${API_URL}/${id}?userId=${USER_ID}`,
-        {
-          method: "PUT",
-          body: formData,
-        }
-      );
+     if (!token) {
+  throw new Error("Please login again.");
+}
+
+const response = await fetch(`${API_URL}/${id}`, {
+  method: "PUT",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+  body: formData,
+});
 
       const result = await response.json();
 
@@ -259,12 +265,16 @@ export default function EditRequestPage() {
     try {
       setLoading(true);
 
-      const response = await fetch(
-        `${API_URL}/${id}?userId=${USER_ID}`,
-        {
-          method: "DELETE",
-        }
-      );
+      if (!token) {
+  throw new Error("Please login again.");
+}
+
+const response = await fetch(`${API_URL}/${id}`, {
+  method: "DELETE",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+});
 
       const result = await response.json();
 
