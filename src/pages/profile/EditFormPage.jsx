@@ -100,19 +100,18 @@ export default function EditFormPage() {
 
   return (
     <div
-      className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8"
-      dir="rtl"
-    >
-      <div className="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-        <div className="flex items-center gap-3 mb-8 border-b pb-4">
+      className="min-h-screen bg-base-200 py-10 px-4 sm:px-6 lg:px-8"
+      dir="rtl">
+      <div className="max-w-2xl mx-auto bg-base-100 text-base-content p-8 rounded-2xl shadow-sm border border-base-300">
+        <div className="flex items-center gap-3 mb-8 border-b border-base-300 pb-4">
           <span className="text-3xl">✏️</span>
-          <h1 className="text-2xl font-bold text-gray-800">تعديل البلاغ</h1>
+          <h1 className="text-2xl font-bold text-base-content">تعديل البلاغ</h1>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           {/* 1. الاسم */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content/80">
               اسم الحاجة
             </label>
             <input
@@ -128,7 +127,7 @@ export default function EditFormPage() {
 
           {/* 2. الوصف */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content/80">
               تفاصيل ووصف الحاجة 📝
             </label>
             <textarea
@@ -137,14 +136,13 @@ export default function EditFormPage() {
               value={form.description}
               onChange={handleChange}
               placeholder="اكتب أي علامة مميزة (لون، خدش، مكان محدد جوه...)"
-              className={inputClass("description", "resize-none")}
-            ></textarea>
+              className={inputClass("description", "resize-none")}></textarea>
             <ErrorMsg show={errors.description} text="لازم تكتب وصف الحاجة" />
           </div>
 
           {/* 3. المكان */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content/80">
               المكان 📍
             </label>
             <input
@@ -160,7 +158,7 @@ export default function EditFormPage() {
 
           {/* 4. التاريخ والوقت */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content/80">
               التاريخ والوقت 📅
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -170,7 +168,7 @@ export default function EditFormPage() {
                   name="date"
                   value={form.date}
                   onChange={handleChange}
-                  className={inputClass("date", "text-gray-500")}
+                  className={inputClass("date", "text-base-content/70")}
                 />
                 <ErrorMsg show={errors.date} text="لازم تختار التاريخ" />
               </div>
@@ -180,7 +178,7 @@ export default function EditFormPage() {
                   name="time"
                   value={form.time}
                   onChange={handleChange}
-                  className={inputClass("time", "text-gray-500")}
+                  className={inputClass("time", "text-base-content/70")}
                 />
                 <ErrorMsg show={errors.time} text="لازم تختار الوقت" />
               </div>
@@ -189,7 +187,7 @@ export default function EditFormPage() {
 
           {/* 5. الصور */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-base-content/80">
               صور للحاجة 📷 (يمكنك إضافة أكثر من صورة)
             </label>
             <input
@@ -198,7 +196,7 @@ export default function EditFormPage() {
               accept="image/*"
               onChange={handleImages}
               className={`${inputClass("images", "cursor-pointer")} ${
-                errors.images ? "" : "bg-gray-50/50"
+                errors.images ? "" : "bg-base-200/50"
               }`}
             />
             <ErrorMsg
@@ -211,8 +209,7 @@ export default function EditFormPage() {
                 {images.map((img, index) => (
                   <div
                     key={img.url}
-                    className="relative group rounded-xl overflow-hidden border border-gray-200 aspect-square"
-                  >
+                    className="relative group rounded-xl overflow-hidden border border-base-300 aspect-square">
                     <img
                       src={img.url}
                       alt={`صورة ${index + 1}`}
@@ -221,9 +218,8 @@ export default function EditFormPage() {
                     <button
                       type="button"
                       onClick={() => removeImage(index)}
-                      className="absolute top-2 left-2 w-7 h-7 flex items-center justify-center bg-red-500 text-white rounded-full text-sm shadow hover:bg-red-600"
-                      aria-label="حذف الصورة"
-                    >
+                      className="absolute top-2 left-2 w-7 h-7 flex items-center justify-center bg-error text-error-content rounded-full text-sm shadow hover:opacity-90"
+                      aria-label="حذف الصورة">
                       ✕
                     </button>
                   </div>
@@ -233,27 +229,24 @@ export default function EditFormPage() {
           </div>
 
           {/* الأزرار */}
-          <div className="flex items-center justify-between gap-4 pt-4 border-t">
+          <div className="flex items-center justify-between gap-4 pt-4 border-t border-base-300">
             <div className="flex items-center gap-4">
               <button
                 type="submit"
-                className="px-6 py-3 bg-gray-900 text-white rounded-xl text-sm font-medium hover:bg-gray-800 transition-colors shadow-sm"
-              >
+                className="px-6 py-3 bg-primary text-primary-content rounded-xl text-sm font-medium hover:opacity-90 transition-opacity shadow-sm">
                 حفظ التعديلات
               </button>
               <button
                 type="button"
                 onClick={handleCancel}
-                className="px-6 py-3 bg-gray-100 text-gray-600 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors"
-              >
+                className="px-6 py-3 bg-base-200 text-base-content/70 rounded-xl text-sm font-medium hover:bg-base-300 transition-colors">
                 إلغاء
               </button>
             </div>
             <button
               type="button"
               onClick={handleDelete}
-              className="px-6 py-3 bg-red-50 text-red-600 border border-red-200 rounded-xl text-sm font-medium hover:bg-red-100 transition-colors"
-            >
+              className="px-6 py-3 bg-error/10 text-error border border-error/30 rounded-xl text-sm font-medium hover:bg-error/20 transition-colors">
               حذف البلاغ
             </button>
           </div>
