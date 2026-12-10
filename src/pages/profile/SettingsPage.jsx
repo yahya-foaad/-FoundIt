@@ -3,10 +3,9 @@ import { useAuth } from "../auth/AuthContext";
 
 const API_URL = `${
   import.meta.env.VITE_API_URL || "http://localhost:5000"
-}/api/v1/profile`;
-
+}/api/v1/profile/settings`;
 const SettingsPage = () => {
-  const { user, login } = useAuth();
+  const { user, token,login } = useAuth();
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -88,8 +87,9 @@ const SettingsPage = () => {
     }
 
     try {
-      const token = localStorage.getItem("token");
-
+      if (!token) {
+  throw new Error("Please login again.");
+}
       const res = await fetch(API_URL, {
         method: "PUT",
         headers: {
@@ -108,6 +108,7 @@ const SettingsPage = () => {
       login({
         ...user,
         ...result.data.user,
+        token
       });
 
       alert("تم الحفظ بنجاح");

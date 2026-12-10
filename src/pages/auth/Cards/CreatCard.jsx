@@ -128,7 +128,7 @@ const CreatCard = () => {
         return;
       }
 
-      login({ ...result.user, token: result.token });
+      login(result.user, result.token);
       navigate("/");
     } catch (err) {
       setError("حصل خطأ في الاتصال بالسيرفر: " + err.message);

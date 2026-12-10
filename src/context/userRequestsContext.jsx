@@ -7,39 +7,75 @@ import {
   useState,
 } from "react";
 
-import initialRequests from "../data/adminitems.json";
+import { useAuth } from "../pages/auth/AuthContext";
 
 const UserRequestsContext = createContext();
-const currentUserId = "6b2000000000000000000001";
+
+const BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
+
+const API_URL = `${BASE_URL}/api/v1/fake-items`;
+
 const UserRequestsProvider = ({ children }) => {
-  const [requests, setRequests] = useState(initialRequests);
-  const [myRequests, setMyRequests] = useState(() =>
-  initialRequests.filter(
-    (request) =>
-      String(request.user?._id) === String(currentUserId)
-  ));
+  const { token } = useAuth();
+
+  const [requests, setRequests] = useState([]);
+  const [myRequests, setMyRequests] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Get all approved requests from backend (enable when API is ready)
-  // const getAllRequests = async () => {
-  //   try {
-  //     setIsLoading(true);
-  //     setError(null);
-  //
-  //     // const res = await fetch("/api/v1/fake-items");
-  //     // const data = await res.json();
-  //     // setRequests(data.data.items);
-  //
-  //     console.log("get all requests done");
-  //   } catch (e) {
-  //     setError(e.message);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
+  useEffect(() => {
+    if (!token) {
+      setRequests([]);
+      setMyRequests([]);
+      return;
+    }
 
-  // Get a single request
+    const fetchRequests = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        const headers = {
+          Authorization: `Bearer ${token}`,
+        };
+
+        const [allResponse, mineResponse] = await Promise.all([
+          fetch(API_URL, { headers }),
+          fetch(`${API_URL}/my-items`, { headers }),
+        ]);
+
+        const [allResult, mineResult] = await Promise.all([
+          allResponse.json(),
+          mineResponse.json(),
+        ]);
+
+        if (!allResponse.ok) {
+          throw new Error(
+            allResult.message || "Failed to fetch items"
+          );
+        }
+
+        if (!mineResponse.ok) {
+          throw new Error(
+            mineResult.message || "Failed to fetch your items"
+          );
+        }
+
+        setRequests(allResult.data?.items || []);
+        setMyRequests(mineResult.data?.items || []);
+      } catch (e) {
+        setError(e.message);
+        console.error("Fetch requests error:", e);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchRequests();
+  }, [token]);
+
   const getSingleRequestDetail = (requestId) => {
     return requests.find(
       (request) =>
@@ -47,25 +83,6 @@ const UserRequestsProvider = ({ children }) => {
     );
   };
 
-  // Get the logged-in user's requests (all statuses)
-  // const getMyRequests = async () => {
-  //   try {
-  //     setIsLoading(true);
-  //     setError(null);
-  //
-  //     // const res = await fetch("/api/v1/fake-items/my-items");
-  //     // const data = await res.json();
-  //     // setMyRequests(data.data.items);
-  //
-  //     console.log("get my requests done");
-  //   } catch (e) {
-  //     setError(e.message);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
-
-  // Get a single request belonging to the logged-in user
   const getSingleMyRequestDetail = (requestId) => {
     return myRequests.find(
       (request) =>
@@ -73,38 +90,6 @@ const UserRequestsProvider = ({ children }) => {
     );
   };
 
-  // Update a request belonging to the logged-in user
-  // const updateMyRequest = async (requestId, updatedData) => {
-  //   try {
-  //     setIsLoading(true);
-  //     setError(null);
-  //
-  //     // const res = await fetch(`/api/v1/fake-items/${requestId}`, {
-  //     //   method: "PUT",
-  //     //   headers: { "Content-Type": "application/json" },
-  //     //   body: JSON.stringify(updatedData),
-  //     // });
-  //
-  //     // const data = await res.json();
-  //
-  //     // Update local state after successful response
-  //     // setMyRequests((prevRequests) =>
-  //     //   prevRequests.map((request) =>
-  //     //     String(request._id || request.id) === String(requestId)
-  //     //       ? data.data
-  //     //       : request
-  //     //   )
-  //     // );
-  //
-  //     console.log("request updated");
-  //   } catch (e) {
-  //     setError(e.message);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
-
-  // Calculate statistics for the user's requests
   const stats = useMemo(
     () => ({
       totalRequests: myRequests.length,
@@ -133,9 +118,6 @@ const UserRequestsProvider = ({ children }) => {
         stats,
         isLoading,
         error,
-        // getAllRequests,
-        // getMyRequests,
-        // updateMyRequest,
       }}
     >
       {children}

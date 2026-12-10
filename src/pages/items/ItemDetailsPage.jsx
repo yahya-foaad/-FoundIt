@@ -15,11 +15,11 @@ import {
   FiX,
 } from "react-icons/fi";
 import { FaHandshake } from "react-icons/fa";
-
+import { useAuth } from "../auth/AuthContext";
 export default function ItemDetailsPage() {
   const { id } = useParams();
   const { requests: items } = useUserRequests();
-
+const { token } = useAuth();
   const [claimed, setClaimed] = useState(false);
   const [reported, setReported] = useState(false);
   const [reportText, setReportText] = useState("");
@@ -67,20 +67,29 @@ const name = item.name?.trim();
     },
   ].filter((d) => d.value);
 
-  const handleReport = async () => {
+  
+const handleReport = async () => {
   if (!reportText.trim()) return;
 
+  if (!token) {
+    alert("Please login again.");
+    return;
+  }
+
   try {
-    const userId = "YOUR_TEST_USER_ID";
-    //  const userId = user._id || user.id;// Replace with a real user ID
     const itemId = item._id || item.id;
 
+    const API_URL = (
+      import.meta.env.VITE_API_URL || "http://localhost:5000"
+    ).replace(/\/$/, "");
+
     const response = await fetch(
-      `${import.meta.env.VITE_API_URL}fake-items/${itemId}/report?userId=${userId}`,
+      `${API_URL}/api/v1/fake-items/${itemId}/report`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           description: reportText.trim(),
@@ -103,6 +112,7 @@ const name = item.name?.trim();
     alert(error.message || "حدث خطأ أثناء إرسال البلاغ");
   }
 };
+
 
   const closeReport = () => {
     setReportText("");

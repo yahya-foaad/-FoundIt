@@ -82,13 +82,13 @@ const formatDate = (date) => {
   });
 };
 const RequestsTable = () => {
-  const {
-    requests = [],
-    setRequests,
-    getSingleRequestDetail,
-    isLoading,
-    error,
-  } = useAdminRequests();
+ const {
+  requests = [],
+  getSingleRequestDetail,
+  updateRequestStatus,
+  isLoading,
+  error,
+} = useAdminRequests();
 
   const [pendingAction, setPendingAction] = useState(null);
   const [selectedRequestId, setSelectedRequestId] = useState(null);
@@ -113,21 +113,23 @@ const RequestsTable = () => {
     setPendingAction(null);
   };
 
-  const handleConfirmAction = () => {
-    if (!pendingAction) return;
+ const handleConfirmAction = async () => {
+  if (!pendingAction) return;
 
-    const { request, status } = pendingAction;
+  const { request, status } = pendingAction;
 
-    setRequests((prevRequests) =>
-      prevRequests.map((item) =>
-        (item._id || item.id) === (request._id || request.id)
-          ? { ...item, status }
-          : item
-      )
+  try {
+    await updateRequestStatus(
+      request._id || request.id,
+      status
     );
 
     setPendingAction(null);
-  };
+  } catch (error) {
+    console.error("Update request status error:", error);
+    alert(error.message || "حدث خطأ أثناء تحديث حالة الطلب");
+  }
+};
 
   return (
     <main
