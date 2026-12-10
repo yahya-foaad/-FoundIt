@@ -149,13 +149,6 @@ export default function ReportFormPage() {
         body: formData,
       });
 
-const response = await fetch(API_URL, {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${token}`,
-  },
-  body: formData,
-});
       const result = await response.json();
 
       // التوكن منتهي أو غلط: سجل خروج عشان المستخدم يدخل من جديد
