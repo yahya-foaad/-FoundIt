@@ -14,7 +14,7 @@ const initialForm = {
 };
 
 export default function ReportFormPage() {
-  const { user } = useAuth();
+  const { token, logout } = useAuth();
 
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
@@ -117,10 +117,8 @@ export default function ReportFormPage() {
 
     if (!validate()) return;
 
-    const userId = user?.id || user?._id;
-
-    if (!userId) {
-      setServerError("بيانات المستخدم غير مكتملة، سجل الدخول مرة أخرى.");
+    if (!token) {
+      setServerError("لازم تسجل دخول الأول.");
       return;
     }
 
@@ -134,7 +132,6 @@ export default function ReportFormPage() {
       "date",
       new Date(`${form.date}T${form.time}`).toISOString(),
     );
-    formData.append("userId", userId);
 
     // الصور باسم image حسب Multer في الـ Backend
     selectedImages.forEach((img) => {
@@ -146,10 +143,19 @@ export default function ReportFormPage() {
     try {
       const response = await fetch(API_URL, {
         method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
         body: formData,
       });
 
       const result = await response.json();
+
+      // التوكن منتهي أو غلط: سجل خروج عشان المستخدم يدخل من جديد
+      if (response.status === 401) {
+        logout();
+        throw new Error("انتهت الجلسة، سجل الدخول مرة تانية.");
+      }
 
       if (!response.ok) {
         throw new Error(result.message || "حدث خطأ أثناء نشر البلاغ");
